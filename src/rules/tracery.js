@@ -7,8 +7,17 @@ export const minimum = 0.14
 
 // Include contact points explicitly so independently sampled circles meet.
 function circle(parent, type, level, radius, pose, angles) {
-  const samples = generateCircle(radius).paths[0].slice(0, -1)
-  for (const angle of angles) {
+  // Keep the samples next to a contact well spaced. Nearly coincident
+  // vertices on one side of a joint can cross the other curve's chord.
+  const samples = generateCircle(radius).paths[0].slice(0, -1).filter(p =>
+    angles.every(angle => Math.hypot(p.x - radius * Math.cos(angle), p.y - radius * Math.sin(angle)) > radius * 0.016))
+  const tips = [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 2 + TAU / 3, Math.PI / 2 - TAU / 3]
+  const neighbors = tips.flatMap(a => {
+    // At twelve o'clock the roundel also meets the enclosing central ring.
+    const gap = type === 'Roundel' && a === Math.PI / 2 ? 0.04 : 0.022
+    return [a - gap, a, a + gap]
+  })
+  for (const angle of [...angles, ...neighbors]) {
     const p = polar(radius, angle)
     if (!samples.some(q => Math.hypot(p.x - q.x, p.y - q.y) < EPS)) samples.push(p)
   }
@@ -59,7 +68,17 @@ function crownContacts(a) {
 function archPath(inner, halfAngle, a, spring) {
   const crown = generatePointedArch(2 * a, a * riseRatio).paths[0].map(transform({ y: spring }))
   const { r, angles } = crownContacts(a)
-  for (const angle of angles) crown.push(polar(r, angle, { x: 0, y: spring + r }))
+  for (const angle of angles) {
+    const contact = polar(r, angle, { x: 0, y: spring + r })
+    crown.push(contact)
+    // Refine the containing arc near internal tangency. Sampling both
+    // circles at identical angular increments produces overlapping chords.
+    const radius = a * (riseRatio ** 2 + 1) / 2
+    const center = { x: -Math.sign(contact.x) * (radius - a), y: spring }
+    for (const delta of [-0.023, -0.009, 0.009, 0.023]) {
+      crown.push(polar(radius, angle + delta, center))
+    }
+  }
   crown.sort((p, q) => p.x - q.x)
   return [polar(inner, Math.PI / 2 + halfAngle), ...crown, polar(inner, Math.PI / 2 - halfAngle)]
 }

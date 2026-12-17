@@ -79,3 +79,27 @@ constraint. Leaving that stage restores its last valid settings.
 [Depth 2](docs/batch-1/hierarchy2.png) · [Depth 3](docs/batch-1/hierarchy3.png) ·
 [Tree](docs/batch-1/tree.png) · [6 sectors](docs/batch-1/six.png) ·
 [24 sectors](docs/batch-1/dense.png)
+
+## Batch 2
+
+Batch 1 accepted at `c0e425c`.
+
+### Stage 4 · Geometry validation
+
+Open `#stage-4`. The validation module checks generated paths, local dimensions,
+minimum features, ancestor boundaries, duplicate paths, rotational copies and
+intersections. Only designated type pairs may touch at a shared sample.
+Open arch and rib centerlines are intentional. Rings and foils must close.
+The report counts intersecting path pairs (including self-intersections),
+elements with boundary violations and elements with invalid profiles.
+Coordinates are compared within 10⁻⁸ model units.
+
+- `npm test` passed 56/56 including 13 varied valid configurations, eight
+  deliberate fault cases, invalid input, non-finite vertices and self-crossing.
+  Chrome verified PASS, all eight FAIL cases and parameter recovery.
+- Initial sweeps exposed chord crossings at analytic tangencies. Contact
+  sampling was refined without changing the underlying circular geometry.
+  All 19 sector counts passed the default depth-three validation sweep.
+- Tests operate on sampled paths. They cannot certify continuous curves or
+  clearance after adding stone width. A generator rejection reports zero
+  elements and highlights the conflicting circular bounds.

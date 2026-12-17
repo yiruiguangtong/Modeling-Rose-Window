@@ -4,8 +4,9 @@ import { createFields } from './fields.js'
 import { gallery } from './gallery.js'
 import { radial } from './radial.js'
 import { hierarchy } from './hierarchy.js'
+import { validation, reportPanel } from './validation.js'
 
-const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy]
+const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation]
 const get = id => document.getElementById(id)
 
 export function setupStages({ scene, objects, cameras, draw }) {
@@ -37,6 +38,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
         get('legend').append(tag)
       }
       note.textContent = model.note
+      reportPanel(model.report)
       get('geometry-error').hidden = true
       validStates.set(stage, { ...stage.state })
       const fit = model.frame.width !== result?.frame.width || model.frame.height !== result?.frame.height

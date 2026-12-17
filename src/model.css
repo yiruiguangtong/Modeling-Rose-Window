@@ -5,6 +5,12 @@
 #tree summary:hover { background: #232d3b }
 #tree p { margin: 0 7px 5px; font: 11px/1.5 Consolas, monospace; color: var(--muted) }
 #model-title { color: var(--accent) }
+#report { padding: 10px 16px; border-top: 1px solid var(--border); max-height: 300px; overflow: auto }
+#report.pass { color: var(--accent) }
+#report.fail { color: #ff8296 }
+#report dl { margin-top: 7px; padding: 3px 0 }
+#report dl div { line-height: 24px }
+#report p { font-size: 12px; line-height: 1.45; margin: 6px 0 }
 #fields { border-top: 1px solid var(--border); padding: 8px 16px }
 #fields label { display: flex; flex-wrap: wrap; align-items: center; padding: 6px 0; gap: 5px; font-size: 13px }
 #fields select { width: 100%; padding: 6px 10px; appearance: auto }
