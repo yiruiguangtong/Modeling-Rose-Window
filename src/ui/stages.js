@@ -2,7 +2,9 @@ import { createDrawing } from '../rendering/drawing.js'
 import { createFields } from './fields.js'
 import { gallery } from './gallery.js'
 
-const stages = [{ title: 'Test scene' }, gallery]
+import { radial } from './radial.js'
+
+const stages = [{ title: 'Test scene' }, gallery, radial]
 const get = id => document.getElementById(id)
 
 export function setupStages({ scene, objects, cameras, draw }) {
