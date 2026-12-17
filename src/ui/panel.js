@@ -40,7 +40,7 @@ export function setupPanel({ cameras, objects, draw }) {
   }
 }
 
-export function updateDebug(objects, cameras, canvas, modelCount) {
+export function updateDebug(objects, cameras, canvas, modelCount, modelTriangles) {
   function show(id, value) {
     document.getElementById(id).textContent = value
   }
@@ -50,7 +50,7 @@ export function updateDebug(objects, cameras, canvas, modelCount) {
   const triangles = visible.reduce((count, object) => {
     return count + (object.isMesh && !object.isLine2 ? object.geometry.index.count / 3 : 0)
   }, 0)
-  show('triangles', triangles)
+  show('triangles', modelTriangles ?? triangles)
   show('size', canvas.clientWidth + ' × ' + canvas.clientHeight)
   show('zoom', Math.round(cameras.zoom * 100) + '%')
   for (const axis of ['x', 'y', 'z']) show(axis, cameras.camera.position[axis].toFixed(2))

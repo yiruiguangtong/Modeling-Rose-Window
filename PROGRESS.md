@@ -103,3 +103,19 @@ Coordinates are compared within 10⁻⁸ model units.
 - Tests operate on sampled paths. They cannot certify continuous curves or
   clearance after adding stone width. A generator rejection reports zero
   elements and highlights the conflicting circular bounds.
+
+### Stage 5 · Stone structure
+
+Stage 4 checkpoint `8ac69f4`. Open `#stage-5` for the validated 3D model.
+One indexed mesh per member uses a swept, optionally beveled section.
+The default has 148 meshes, 146,208 vertices and 292,176 triangles.
+
+- `npm test` passed 60/60. Ray tests from both faces verified open central
+  sight lines and outward-facing frame caps. Tests cover dimensions,
+  finite geometry, disposal, wireframe, bevels and validation gating.
+- Chrome verified front and angled views, 2D switching, depth, width,
+  wireframe, bevel removal and depth-one generation. No console errors.
+- Members meet or overlap at structural joints. The assembly is not
+  Boolean-unioned or tested for watertightness. Recessed secondary elements
+  use reduced widths and depths. Sharp corners may replace short adjoining
+  chords with longer ones to avoid folded offsets.

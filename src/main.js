@@ -34,7 +34,7 @@ function start() {
       scene.fog.near = camera.position.length() + 4
       scene.fog.far = scene.fog.near + 17
       renderer.render(scene, camera)
-      updateDebug(objects, cameras, canvas, stages.count)
+      updateDebug(objects, cameras, canvas, stages.count, stages.triangles)
     })
   }
 

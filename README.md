@@ -1,7 +1,7 @@
 # Tracery Lab
 
 An incremental Three.js course project for procedural Gothic rose windows.
-Stages 0–3 are implemented. The window drawings are Gothic-inspired planar
+Stages 0–5 are implemented. The windows are Gothic-inspired geometric
 constructions. Historical accuracy and structural performance are unverified.
 
 ## Run locally
@@ -48,6 +48,25 @@ produce a warning and leave the last valid drawing on screen. Switching
 stages discards the failed edit. Refresh to restore all default parameters.
 
 See [PROGRESS.md](PROGRESS.md) for test results and limitations.
+
+## Inspect Batch 2
+
+Stage 4 checks the sampled 2D construction. Select an inspection case to
+inject one fault into a fresh copy. The red overlay identifies affected
+members. Expand the report by scrolling to read the node IDs and failed
+rules. Return to **Generated window** for the usual parameter checks.
+
+Stage 5 sweeps a rectangular or shallow-beveled cross-section along each
+validated path. The front and rear surfaces are connected by actual side
+walls. Each arch and straight rib has end caps. Circular bands and foils
+have no caps across their openings. Frame depth is the full depth setting.
+Smaller members are recessed and limited in width to fit their local
+dimensions. The bevel cuts into the profile and is capped on thin members.
+Use **Front** and switch between **2D paths** and **3D stone** to compare.
+
+The model consists of separate intersecting meshes at structural joints.
+There is no Boolean union or claim of a watertight assembly. PASS describes
+the sampled 2D paths. It does not certify the topology of the combined solid.
 
 ## Inspect Stage 0
 

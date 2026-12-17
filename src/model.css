@@ -5,6 +5,7 @@
 #tree summary:hover { background: #232d3b }
 #tree p { margin: 0 7px 5px; font: 11px/1.5 Consolas, monospace; color: var(--muted) }
 #model-title { color: var(--accent) }
+#stats { font-size: 13px; padding: 10px 16px; border-top: 1px solid var(--border); line-height: 1.6 }
 #report { padding: 10px 16px; border-top: 1px solid var(--border); max-height: 300px; overflow: auto }
 #report.pass { color: var(--accent) }
 #report.fail { color: #ff8296 }

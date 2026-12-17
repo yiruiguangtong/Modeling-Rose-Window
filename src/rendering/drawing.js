@@ -2,6 +2,7 @@ import { BufferGeometry, Group, Points, PointsMaterial, Vector3 } from 'three'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { disposeStone } from '../meshing/stone.js'
 
 // Batch paths with the same style into a single draw call. Model data stays 2D.
 export function createDrawing(container) {
@@ -53,7 +54,13 @@ export function createDrawing(container) {
       el.style.top = (1 - p.y) * 50 + '%'
     }
   }
+  let solids
+  function stone(meshes) {
+    solids = meshes
+    group.add(meshes)
+  }
   function dispose() {
+    if (solids) disposeStone(solids)
     for (const item of group.children) {
       item.geometry.dispose()
       item.material.dispose()
@@ -61,5 +68,5 @@ export function createDrawing(container) {
     group.removeFromParent()
     for (const { el } of labels) el.remove()
   }
-  return { group, line, dots, label, finish, update, dispose }
+  return { group, line, dots, label, finish, update, dispose, stone }
 }

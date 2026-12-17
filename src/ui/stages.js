@@ -5,8 +5,9 @@ import { gallery } from './gallery.js'
 import { radial } from './radial.js'
 import { hierarchy } from './hierarchy.js'
 import { validation, reportPanel } from './validation.js'
+import { structure } from './structure.js'
 
-const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation]
+const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation, structure]
 const get = id => document.getElementById(id)
 
 export function setupStages({ scene, objects, cameras, draw }) {
@@ -38,9 +39,11 @@ export function setupStages({ scene, objects, cameras, draw }) {
         get('legend').append(tag)
       }
       note.textContent = model.note
+      get('stats').hidden = !model.stats
+      get('stats').textContent = model.stats ?? ''
       reportPanel(model.report)
       get('geometry-error').hidden = true
-      validStates.set(stage, { ...stage.state })
+      if (model.report?.ok !== false) validStates.set(stage, { ...stage.state })
       const fit = model.frame.width !== result?.frame.width || model.frame.height !== result?.frame.height
       result = model
       cameras.setFrame(model.frame)
@@ -82,7 +85,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
     }
     if (!active) saved.clear()
     if (active) refresh({ rebuild: true })
-    const view = active ? 'front' : 'perspective'
+    const view = !active || (stage.perspective && stage.state.view === '3D stone') ? 'perspective' : 'front'
     document.querySelector('[data-view=' + view + ']').click()
     document.querySelector('aside').scrollTop = 0
   }
@@ -90,6 +93,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
   switchStage()
   return {
     get active() { return Boolean(stage.render) },
+    get triangles() { return result?.triangles },
     get count() { return stage.render ? result?.count ?? 0 : undefined },
     update(camera) { drawing?.update(camera) },
   }
