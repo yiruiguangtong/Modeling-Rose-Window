@@ -1,0 +1,23 @@
+{
+  "name": "tracery-lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "^0.184.0"
+  },
+  "overrides": {
+    "rollup": "$rollup"
+  },
+  "devDependencies": {
+    "rollup": "npm:@rollup/wasm-node@4.71.1",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.0"
+  }
+}

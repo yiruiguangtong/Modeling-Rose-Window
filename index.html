@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11151c" />
+    <title>Tracery Lab · Gothic Rose Windows</title>
+    <link rel="icon" href="/cube.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="/cube.svg" width="32" height="32" alt="" />
+      <h1>Tracery Lab</h1>
+      <span class="subtitle">Gothic Rose Windows</span>
+      <label class="stages">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+        <select id="stage" aria-label="Modeling stage"></select>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+    </header>
+    <main>
+      <div id="viewport">
+        <canvas aria-label="3D modeling viewport"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <p id="error" role="alert" hidden>WebGL 2 is unavailable. Enable hardware acceleration or try another browser.</p>
+        <nav aria-label="Camera">
+          <div class="views">
+            <button data-view="perspective" aria-pressed="true">
+              <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+              Perspective
+            </button>
+            <button data-view="front" aria-pressed="false" title="Orthographic front view">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+              Front
+            </button>
+          </div>
+          <button id="reset" title="Reset camera (R)" aria-label="Reset camera">
+            <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+            <span>Reset</span>
+          </button>
+        </nav>
+        <div class="hints">
+          <span id="orbit">
+            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7 0V2"/><path fill="currentColor" d="M6 9V8a6 6 0 0 1 5-5v6Z"/></svg>
+            Drag to orbit
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"/></svg>
+            Right-drag to pan
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path stroke-width="2.5" d="M12 7v4"/></svg>
+            Scroll to zoom
+          </span>
+        </div>
+        <div class="touch-hint">Pinch to zoom · Two fingers to pan</div>
+      </div>
+      <aside>
+        <details open>
+          <summary>
+            <svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
+            Scene controls
+          </summary>
+          <div id="visibility"></div>
+        </details>
+        <details open>
+          <summary>
+            <svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+            Debug info
+          </summary>
+          <dl>
+            <div><dt>Objects</dt><dd id="objects"></dd></div>
+            <div><dt>Triangles</dt><dd id="triangles"></dd></div>
+            <div><dt>Viewport</dt><dd id="size"></dd></div>
+            <div><dt>Zoom</dt><dd id="zoom"></dd></div>
+            <div class="position"><dt>Camera position</dt>
+              <dd><span class="x">X</span> <b id="x"></b> <span class="y">Y</span> <b id="y"></b> <span class="z">Z</span> <b id="z"></b></dd>
+            </div>
+          </dl>
+        </details>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
