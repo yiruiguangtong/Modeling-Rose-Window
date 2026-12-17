@@ -1,0 +1,83 @@
+import { createDrawing } from '../rendering/drawing.js'
+import { createFields } from './fields.js'
+import { gallery } from './gallery.js'
+
+const stages = [{ title: 'Test scene' }, gallery]
+const get = id => document.getElementById(id)
+
+export function setupStages({ scene, objects, cameras, draw }) {
+  const selector = get('stage')
+  stages.forEach(({ title }, i) => selector.add(new Option('Stage ' + i + ' · ' + title, i)))
+  selector.onchange = () => { location.hash = 'stage-' + selector.value }
+  let stage, drawing, result
+  const saved = new Map()
+
+  function refresh({ rebuild = false } = {}) {
+    if (rebuild) {
+      get('fields').replaceChildren()
+      stage.fields(createFields(get('fields'), stage.state, refresh))
+    }
+    const next = createDrawing(get('labels'))
+    const note = get('note')
+    try {
+      const model = stage.render(next)
+      next.finish()
+      drawing?.dispose()
+      drawing = next
+      scene.add(next.group)
+      get('legend').replaceChildren()
+      for (const entry of model.legend ?? []) {
+        const tag = document.createElement('span')
+        tag.style.color = entry.slice(0, 7)
+        tag.textContent = '● ' + entry.slice(8)
+        get('legend').append(tag)
+      }
+      note.textContent = model.note
+      note.className = ''
+      const fit = model.frame.width !== result?.frame.width || model.frame.height !== result?.frame.height
+      result = model
+      cameras.setFrame(model.frame)
+      if (fit) cameras.reset()
+      stage.debug?.(model)
+      draw()
+    } catch (error) {
+      next.dispose()
+      if (!(error instanceof RangeError)) throw error
+      note.className = 'invalid'
+      note.textContent = error.message + (result ? ' Showing last valid drawing.' : '')
+    }
+  }
+
+  function switchStage() {
+    const index = stages.findIndex((_, i) => location.hash === '#stage-' + i)
+    selector.selectedIndex = index < 0 ? stages.length - 1 : index
+    stage = stages[selector.selectedIndex]
+    const active = Boolean(stage.render)
+    drawing?.dispose()
+    drawing = result = undefined
+    cameras.setFrame(undefined)
+    get('model').hidden = !active
+    get('model-title').textContent = stage.title
+    get('model').open = true
+    for (const label of get('visibility').children) {
+      const name = label.dataset.layer
+      const input = label.querySelector('input')
+      label.hidden = active && name in objects
+      if (active && !saved.has(name)) saved.set(name, input.checked)
+      input.checked = active ? false : saved.get(name) ?? input.checked
+      input.onchange()
+    }
+    if (!active) saved.clear()
+    if (active) refresh({ rebuild: true })
+    const view = active ? 'front' : 'perspective'
+    document.querySelector('[data-view=' + view + ']').click()
+    document.querySelector('aside').scrollTop = 0
+  }
+  window.addEventListener('hashchange', switchStage)
+  switchStage()
+  return {
+    get active() { return Boolean(stage.render) },
+    get count() { return stage.render ? result?.count ?? 0 : undefined },
+    update(camera) { drawing?.update(camera) },
+  }
+}

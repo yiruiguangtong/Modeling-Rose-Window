@@ -1,9 +1,13 @@
 # Gothic rose window modeling plan
 
-The workspace starts empty. Build a local JavaScript application with Three.js,
-Vite, native HTML controls and Vitest. Each stage must remain selectable after
-the next one is added. Test, inspect in a browser, report, commit and wait for
-approval at each boundary.
+Stage 0 was accepted at `94be4b4`. Keep all stages independently selectable.
+Within each batch, implement in order, test, inspect in a browser, update
+[progress](PROGRESS.md) and commit each stage. Fix failures before advancing.
+Stop for acceptance after each batch or on an unresolved critical issue.
+
+- Batch 1 covers stages 1–3, from primitives through hierarchical generation.
+- Batch 2 covers stages 4–6, from validation through interactive presets.
+- Batch 3 covers stages 7–8, presentation and final verification.
 
 | Stage | Work | Risk and check |
 | --- | --- | --- |

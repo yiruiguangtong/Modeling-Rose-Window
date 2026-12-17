@@ -1,8 +1,10 @@
+import './model.css'
 import { Fog, WebGLRenderer } from 'three'
 import { createCameras } from './rendering/cameras.js'
 import { createTestScene } from './rendering/testScene.js'
 import { createGuides } from './debug/guides.js'
 import { setupPanel, updateDebug } from './ui/panel.js'
+import { setupStages } from './ui/stages.js'
 
 const canvas = document.querySelector('canvas')
 const context = canvas.getContext('webgl2', { antialias: true, alpha: true })
@@ -27,20 +29,21 @@ function start() {
       const { camera } = cameras
       camera.updateMatrixWorld()
       guides.update(camera)
-      ground.visible = camera.isPerspectiveCamera
+      ground.visible = !stages.active && camera.isPerspectiveCamera
+      stages.update(camera)
       scene.fog.near = camera.position.length() + 4
       scene.fog.far = scene.fog.near + 17
       renderer.render(scene, camera)
-      updateDebug(objects, cameras, canvas)
+      updateDebug(objects, cameras, canvas, stages.count)
     })
   }
 
   const cameras = createCameras(canvas, draw)
   setupPanel({
-    stages: { 'Stage 0 · Test scene': cameras.reset },
     objects: { ...objects, axes: guides.axes, grid: guides.grid },
     cameras, draw,
   })
+  const stages = setupStages({ scene, objects, cameras, draw })
 
   new ResizeObserver(() => {
     if (!canvas.clientWidth || !canvas.clientHeight) return

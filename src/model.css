@@ -1,0 +1,17 @@
+#model + details { margin-top: 0 }
+#model:not([hidden]) + details { margin-top: 12px }
+#model-title { color: var(--accent) }
+#fields { border-top: 1px solid var(--border); padding: 8px 16px }
+#fields label { display: flex; flex-wrap: wrap; align-items: center; padding: 6px 0; gap: 5px; font-size: 13px }
+#fields select { width: 100%; padding: 6px 10px; appearance: auto }
+#fields output { margin-left: auto; font-family: Consolas, monospace; color: var(--accent) }
+#fields input[type=range] { width: 100%; order: 2; margin: 0; height: 14px; cursor: pointer; accent-color: var(--accent) }
+#legend { display: flex; flex-wrap: wrap; padding: 0 16px; gap: 5px 12px; font-size: 12px }
+#note { font-size: 12px; line-height: 1.5; margin: 9px 16px 14px; color: var(--muted) }
+#note.invalid { color: #ff9aab }
+#labels .caption { font: 500 14px "Segoe UI", sans-serif; color: #d3deef; white-space: nowrap }
+aside { scrollbar-width: thin; scrollbar-color: #3a4659 transparent }
+@media (max-width: 540px) {
+  #stage { max-width: 52vw }
+  #labels .caption { font-size: 11px }
+}

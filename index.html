@@ -57,6 +57,12 @@
         <div class="touch-hint">Pinch to zoom · Two fingers to pan</div>
       </div>
       <aside>
+        <details id="model" open hidden>
+          <summary id="model-title"></summary>
+          <section id="fields"></section>
+          <div id="legend"></div>
+          <p id="note" role="status"></p>
+        </details>
         <details open>
           <summary>
             <svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
@@ -64,7 +70,7 @@
           </summary>
           <div id="visibility"></div>
         </details>
-        <details open>
+        <details id="diagnostics" open>
           <summary>
             <svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
             Debug info

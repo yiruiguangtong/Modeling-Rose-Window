@@ -78,7 +78,7 @@ input[type=checkbox] {
   background: #454e60; border-radius: 20px; cursor: pointer; padding: 3px;
 }
 input:checked { background: var(--accent) }
-input::before { content: ""; display: block; border-radius: 50%; width: 12px; height: 12px; background: white }
+input[type=checkbox]::before { content: ""; display: block; border-radius: 50%; width: 12px; height: 12px; background: white }
 input:checked::before { transform: translateX(14px); background: #153839 }
 dl { font-size: 13px; color: var(--muted) }
 dl div { justify-content: space-between; line-height: 30px }

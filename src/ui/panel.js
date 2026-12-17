@@ -5,10 +5,7 @@ const layers = {
   grid: ['Grid', '<path stroke="#a4afbf" d="M8 3v18m8-18v18M3 8h18M3 16h18"/><rect x="3" y="3" width="18" height="18" rx="1" stroke="#a4afbf"/>'],
 }
 
-export function setupPanel({ stages, cameras, objects, draw }) {
-  const selector = document.querySelector('#stage')
-  for (const name of Object.keys(stages)) selector.add(new Option(name, name))
-  selector.onchange = () => stages[selector.value]()
+export function setupPanel({ cameras, objects, draw }) {
 
   const buttons = document.querySelectorAll('[data-view]')
   for (const button of buttons) {
@@ -34,6 +31,7 @@ export function setupPanel({ stages, cameras, objects, draw }) {
       draw()
     }
     label.append(toggle)
+    label.dataset.layer = key
     document.querySelector('#visibility').append(label)
   }
 
@@ -42,12 +40,12 @@ export function setupPanel({ stages, cameras, objects, draw }) {
   }
 }
 
-export function updateDebug(objects, cameras, canvas) {
+export function updateDebug(objects, cameras, canvas, modelCount) {
   function show(id, value) {
     document.getElementById(id).textContent = value
   }
   const visible = Object.values(objects).filter(object => object.visible)
-  show('objects', visible.length)
+  show('objects', modelCount ?? visible.length)
   // Count solid model faces only. Ignore line rendering and construction guides.
   const triangles = visible.reduce((count, object) => {
     return count + (object.isMesh && !object.isLine2 ? object.geometry.index.count / 3 : 0)
