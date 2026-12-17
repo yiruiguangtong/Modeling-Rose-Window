@@ -1,8 +1,12 @@
 import { generateArc, generateCircle, generateRing, generatePointedArch,
   generateTrefoil, generateQuatrefoil } from '../geometry/primitives.js'
 import { polar, transform } from '../geometry/plane.js'
+import { drawingColors as colors } from '../rendering/colors.js'
 
 const names = ['Circle', 'Ring', 'Circular arc', 'Pointed arch', 'Trefoil', 'Quatrefoil']
+const centers = { label: 'Centers', color: colors.center, shape: 'circle' }
+const controls = { label: 'Controls', color: colors.control, shape: 'square' }
+const endpoints = { label: 'Endpoints', color: colors.endpoint, shape: 'diamond' }
 const state = { primitive: 'All six', radius: 1, thickness: 0.25, sweep: 140,
   rise: 1.65, construction: true, samples: false }
 
@@ -39,33 +43,33 @@ export const gallery = {
       if (construction) {
         for (const a of profile.axes) {
           const extent = isArch ? rise * r + 0.2 : 1.28 * r
-          pen.line([polar(isArch ? -0.15 : -extent, a), polar(extent, a)].map(move), '#526580', 1)
+          pen.line([polar(isArch ? -0.15 : -extent, a), polar(extent, a)].map(move), colors.guide, 1)
         }
         for (const arc of profile.arcs) {
           const center = move(arc.center)
           if (!all || !isArch) {
             const shift = transform(center)
-            pen.line(generateCircle(arc.radius).paths[0].map(shift), '#465976', 1)
+            pen.line(generateCircle(arc.radius).paths[0].map(shift), colors.guide, 1)
           }
           if (Math.abs(arc.sweep) < 2 * Math.PI) {
-            pen.line([move(arc.points[0]), center, move(arc.points.at(-1))], '#7788a4', 1)
+            pen.line([move(arc.points[0]), center, move(arc.points.at(-1))], colors.guide, 1)
           }
         }
       }
       for (const path of profile.paths) {
-        pen.line(path.map(move), '#62e5d0', 2.5)
-        if (samples) pen.dots(path.map(move), '#ffffff', 3)
+        pen.line(path.map(move), colors.outline, 3)
+        if (samples) pen.dots(path.map(move), colors.sample, 1.6)
       }
       if (construction) {
-        pen.dots(profile.arcs.map(a => move(a.center)), '#ffb56a', 7)
-        pen.dots(profile.controls.map(move), '#c3a6ff', 8)
+        pen.markers(profile.arcs.map(a => move(a.center)), centers)
+        pen.markers(profile.controls.map(move), controls)
         for (const arc of profile.arcs) {
-          pen.dots([arc.points[0], arc.points.at(-1)].map(move), '#ff738e', 5)
+          pen.markers([arc.points[0], arc.points.at(-1)].map(move), endpoints)
         }
       }
     })
     return { count, frame: { width: span, height: all ? 7 : arch && construction ? 6.5 : span },
-      legend: construction ? ['#ffb56a Centers', '#c3a6ff Controls', '#ff738e Endpoints'] : [],
+      legend: construction ? [centers, controls, endpoints] : [],
       note: all ? 'Select a profile to inspect its full construction.' : 'Join tolerance 10⁻⁸ model units.' }
   },
 }

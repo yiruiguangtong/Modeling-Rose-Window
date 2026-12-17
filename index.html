@@ -3,14 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#11151c" />
+    <meta name="theme-color" content="#FAF8F3" />
     <title>Tracery Lab · Gothic Rose Windows</title>
     <link rel="icon" href="/cube.svg" />
+    <script>
+      // Use the drawing palette before the first paint on a direct link.
+      if (location.hash !== '#stage-0') document.documentElement.classList.add('drawing-theme')
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <header>
-      <img src="/cube.svg" width="32" height="32" alt="" />
+      <span class="logo" aria-hidden="true"></span>
       <h1>Tracery Lab</h1>
       <span class="subtitle">Gothic Rose Windows</span>
       <label class="stages">

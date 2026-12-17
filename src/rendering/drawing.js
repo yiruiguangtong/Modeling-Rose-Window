@@ -4,6 +4,15 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { disposeStone } from '../meshing/stone.js'
 
+// Projected markers and legend swatches use the same symbol and color.
+export function markerSymbol({ color, shape = 'circle' }) {
+  const symbol = document.createElement('span')
+  symbol.className = 'marker ' + shape
+  symbol.style.color = color
+  symbol.setAttribute('aria-hidden', 'true')
+  return symbol
+}
+
 // Batch paths with the same style into a single draw call. Model data stays 2D.
 export function createDrawing(container) {
   const group = new Group()
@@ -25,17 +34,23 @@ export function createDrawing(container) {
     const positions = batch('dots', color, size)
     for (const p of points) positions.push(new Vector3(p.x, p.y, 0))
   }
+  function overlay(el, point) {
+    container.append(el)
+    labels.push({ el, position: new Vector3(point.x, point.y, 0) })
+  }
   function label(text, point) {
     const el = document.createElement('span')
     el.className = 'caption'
     el.textContent = text
-    container.append(el)
-    labels.push({ el, position: new Vector3(point.x, point.y, 0) })
+    overlay(el, point)
+  }
+  function markers(points, style) {
+    for (const point of points) overlay(markerSymbol(style), point)
   }
   function finish() {
     for (const { kind, color, size, positions } of batches.values()) {
       if (!positions.length) continue
-      const style = { color, depthTest: false, depthWrite: false, fog: false }
+      const style = { color, depthTest: false, depthWrite: false, fog: false, toneMapped: false }
       const item = kind === 'line'
         ? new LineSegments2(new LineSegmentsGeometry().setPositions(positions),
           new LineMaterial({ ...style, linewidth: size }))
@@ -68,5 +83,5 @@ export function createDrawing(container) {
     group.removeFromParent()
     for (const { el } of labels) el.remove()
   }
-  return { group, line, dots, label, finish, update, dispose, stone }
+  return { group, line, dots, markers, label, finish, update, dispose, stone }
 }

@@ -9,6 +9,17 @@ const { report } = inspectWindow({ ...defaults, depth: 3 })
 const build = options => buildStone(report, { ...stoneDefaults, ...options })
 
 describe('Stone solids', () => {
+  it('shares one matte limestone or wireframe material across all members', () => {
+    for (const wireframe of [false, true]) {
+      const { group } = build({ wireframe })
+      const material = group.children[0].material
+      expect(group.children.every(mesh => mesh.material === material)).toBe(true)
+      expect(material.color.getHexString()).toBe(wireframe ? '54504a' : 'd8d0c2')
+      expect(material.roughness).toBeGreaterThan(0.9)
+      disposeStone(group)
+    }
+  })
+
   it('creates one separate solid per member with finite, nonempty geometry', () => {
     const { group, meshes, vertices, triangles } = build()
     expect(meshes).toBe(report.elements)

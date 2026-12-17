@@ -1,4 +1,4 @@
-import { createDrawing } from '../rendering/drawing.js'
+import { createDrawing, markerSymbol } from '../rendering/drawing.js'
 import { GeometryError } from '../geometry/plane.js'
 import { createFields } from './fields.js'
 import { gallery } from './gallery.js'
@@ -11,7 +11,7 @@ import { designer } from './designer.js'
 const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation, structure, designer]
 const get = id => document.getElementById(id)
 
-export function setupStages({ scene, objects, cameras, draw }) {
+export function setupStages({ scene, objects, cameras, draw, setDrawingTheme }) {
   const selector = get('stage')
   stages.forEach(({ title }, i) => selector.add(new Option('Stage ' + i + ' · ' + title, i)))
   selector.onchange = () => { location.hash = 'stage-' + selector.value }
@@ -35,8 +35,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
       get('legend').replaceChildren()
       for (const entry of model.legend ?? []) {
         const tag = document.createElement('span')
-        tag.style.color = entry.slice(0, 7)
-        tag.textContent = '● ' + entry.slice(8)
+        tag.append(markerSymbol(entry), entry.label)
         get('legend').append(tag)
       }
       note.textContent = model.note
@@ -73,6 +72,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
     selector.selectedIndex = index < 0 ? stages.length - 1 : index
     stage = stages[selector.selectedIndex]
     const active = Boolean(stage.render)
+    setDrawingTheme(active, stage === structure || stage === designer)
     drawing?.dispose()
     drawing = result = undefined
     cameras.setFrame(undefined)

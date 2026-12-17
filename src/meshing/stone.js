@@ -55,7 +55,8 @@ export function buildStone(report, params) {
     params.bevel < Math.min(params.width, params.stoneDepth) / 2, 'Bevel must be smaller than half the section.')
   const group = new Group()
   const material = new MeshStandardMaterial({
-    color: 0xe7d6b7, roughness: 0.88, flatShading: true, fog: false, wireframe: params.wireframe ?? false,
+    color: params.wireframe ? 0x54504a : 0xd8d0c2, roughness: 0.94, flatShading: true,
+    fog: false, wireframe: params.wireframe ?? false,
   })
   const paths = new Map()
   for (const entry of report.drawable) {
@@ -67,6 +68,7 @@ export function buildStone(report, params) {
     for (const [element, curves] of paths) {
       const geometry = member(element, curves, params)
       const mesh = new Mesh(geometry, material)
+      mesh.castShadow = mesh.receiveShadow = !material.wireframe
       mesh.name = element.id + ' ' + element.type
       group.add(mesh)
       triangles += geometry.index.count / 3

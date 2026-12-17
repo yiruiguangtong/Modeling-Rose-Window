@@ -1,3 +1,10 @@
+export function updateRange(input) {
+  const span = input.max - input.min
+  const fraction = span ? (input.valueAsNumber - input.min) / span : 1
+  input.style.setProperty('--fill', fraction * 100 + '%')
+  input.nextElementSibling.value = input.value
+}
+
 export function createFields(container, state, refresh) {
   function field(key, title, input) {
     const label = document.createElement('label')
@@ -22,11 +29,11 @@ export function createFields(container, state, refresh) {
     Object.assign(input, { type: 'range', min, max, step, value: state[key] })
     const label = field(key, title, input)
     const value = document.createElement('output')
-    value.value = input.value
     label.append(value)
+    updateRange(input)
     input.oninput = () => {
       state[key] = input.valueAsNumber
-      value.value = input.value
+      updateRange(input)
       onChange?.(state[key])
       refresh()
     }

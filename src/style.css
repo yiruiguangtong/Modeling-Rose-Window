@@ -1,14 +1,48 @@
 :root {
   font: 14px "Segoe UI", system-ui, sans-serif;
-  color-scheme: dark;
-  color: #eef2fa;
-  background: #10141b;
-  --panel: #191e27;
-  --border: #303744;
-  --muted: #a4afbf;
-  --accent: #66e4ce;
+  color-scheme: light;
+  --page: #FAF8F3;
+  --viewport: #F3F0EA;
+  --panel: #FCFAF6;
+  --surface: #F4F1EB;
+  --border: #DCD6CD;
+  --track: #BCB5AB;
+  --text: #34312E;
+  --muted: #686159;
+  --accent: #783A44;
+  --selected: #F1E3E4;
+  --pass: #45633C;
+  --warning: #90601C;
+  --failure: #B32F26;
+  --axis-x: #B33D34;
+  --axis-y: #4F733A;
+  --axis-z: #405F93;
+  --cube-icon: #636589;
+  color: var(--text);
+  background: var(--page);
   --gutter: clamp(16px, 2vw, 32px);
   --inspector: 254px;
+}
+:root.drawing-theme {
+  color-scheme: dark;
+  --page: #1C1D20;
+  --viewport: var(--page);
+  --panel: #25262A;
+  --surface: #2D2F34;
+  --border: #3C3F46;
+  --text: #E8E6E2;
+  --muted: #A6AAB2;
+  --hover: #373940;
+  --accent: #BBA98A;
+  --selected: var(--accent);
+  --selected-text: var(--page);
+  --track: #454851;
+  --focus: #E5D4B7;
+  --axis-x: #E78982;
+  --axis-y: #96BF86;
+  --axis-z: #90ABD9;
+  --pass: #A8C6A0;
+  --failure: #F0847A;
 }
 * { box-sizing: border-box }
 body, h1, dl, dd { margin: 0 }
@@ -18,48 +52,51 @@ header, .stages, nav, button, .views, summary, #visibility label, dl div, .hints
   align-items: center;
 }
 header {
-  background: #151921;
+  background: var(--page);
   border-bottom: 1px solid var(--border);
   padding: 0 var(--gutter);
   min-height: 72px;
   gap: 11px;
 }
+.logo { width: 32px; height: 32px; background: var(--text); mask: url(/cube.svg) center / contain no-repeat }
 h1 { font-size: 19px; font-weight: 650; letter-spacing: -.5px }
-.subtitle { border-left: 1px solid #3c4350; padding-left: 20px; margin-left: 9px; color: var(--muted) }
+.subtitle { border-left: 1px solid var(--border); padding-left: 20px; margin-left: 9px; color: var(--muted) }
 svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
 .stages { margin-left: auto; position: relative }
 .stages svg { position: absolute; pointer-events: none; width: 16px }
-.stages svg:first-child { left: 13px; color: var(--accent) }
+.stages svg:first-child { left: 13px; color: var(--text) }
 .stages svg:last-child { right: 12px; color: var(--muted) }
 select, button { font: inherit; font-weight: 500; color: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 select {
   appearance: none;
   padding: 9px 40px;
-  border: 1px solid #38404e;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #202630;
+  background: var(--surface);
 }
 main { position: relative; flex: 1; min-height: 0 }
 #viewport, canvas, #labels { position: absolute; inset: 0; width: 100%; height: 100% }
-#viewport { overflow: hidden; background: radial-gradient(ellipse at 42% 52%, #202837, #10141b 78%) }
+#viewport { overflow: hidden; background: var(--viewport) }
 canvas { display: block; touch-action: none; cursor: grab }
 canvas:active { cursor: grabbing }
 #labels { pointer-events: none }
 #labels span { position: absolute; transform: translate(-50%, -50%); font: bold 13px Consolas, monospace }
-#error { margin: 120px 24px; max-width: 320px; position: relative }
+#error { margin: 120px 24px; max-width: 320px; position: relative; color: var(--failure) }
 nav, aside { position: absolute; top: var(--gutter) }
 nav { left: var(--gutter); gap: 10px }
 .views, #reset, details, .hints {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 4px 14px #0002;
+  box-shadow: 0 4px 14px #463C2D0A;
 }
 .views { padding: 4px; gap: 3px }
-button { border: 0; border-radius: 6px; background: transparent; padding: 0 14px; height: 34px; gap: 8px; color: #bfcbdb }
+button { border: 0; border-radius: 6px; background: transparent; padding: 0 14px; height: 34px; gap: 8px; color: var(--muted) }
 #reset { height: 44px }
-button:hover, #reset:hover, select:hover { background: #2a3240; color: white }
-button[aria-pressed=true] { color: var(--accent); background: #20403f }
+button:hover, #reset:hover, select:hover { background: var(--surface); color: var(--text) }
+#reset:hover, select:hover { border-color: var(--track) }
+button[aria-pressed=true] { color: var(--accent); background: var(--selected) }
 aside { right: var(--gutter); width: var(--inspector); max-height: calc(100% - 2 * var(--gutter)); overflow: auto }
 details { border-radius: 12px }
 details + details { margin-top: 14px }
@@ -71,31 +108,31 @@ summary::after {
 }
 details[open] > summary::after { transform: rotate(225deg) }
 #visibility, dl { border-top: 1px solid var(--border); padding: 10px 18px }
-#visibility label { gap: 11px; height: 40px; cursor: pointer; color: #d3dae5 }
+#visibility label { gap: 11px; height: 40px; cursor: pointer; color: var(--text) }
 #visibility label:has(:not(:checked)[type=checkbox]) { color: var(--muted) }
 input[type=checkbox] {
   margin: 0 0 0 auto; appearance: none; width: 32px; height: 18px;
-  background: #454e60; border-radius: 20px; cursor: pointer; padding: 3px;
+  background: var(--track); border-radius: 20px; cursor: pointer; padding: 3px;
 }
 input:checked { background: var(--accent) }
-input[type=checkbox]::before { content: ""; display: block; border-radius: 50%; width: 12px; height: 12px; background: white }
-input:checked::before { transform: translateX(14px); background: #153839 }
+input[type=checkbox]::before { content: ""; display: block; border-radius: 50%; width: 12px; height: 12px; background: var(--panel) }
+input:checked::before { transform: translateX(14px) }
 dl { font-size: 13px; color: var(--muted) }
 dl div { justify-content: space-between; line-height: 30px }
-dd { color: #e4e9f2; font-family: Consolas, monospace }
+dd { color: var(--text); font-family: Consolas, monospace }
 .position { display: block; border-top: 1px solid var(--border); margin-top: 9px; padding-top: 8px }
 .position dd { word-spacing: 1px; white-space: nowrap; font-size: 12px }
 b { font-weight: normal }
-.x { color: #ff7e88 }
-.y { color: #91e8a7 }
-.z { color: #78acff }
+.x { color: var(--axis-x) }
+.y { color: var(--axis-y) }
+.z { color: var(--axis-z) }
 .hints, .touch-hint {
   position: absolute; bottom: var(--gutter); left: calc((100% - var(--inspector) - var(--gutter)) / 2);
   transform: translateX(-50%); white-space: nowrap; font-size: 13px; color: var(--muted);
   padding: 12px 0; pointer-events: none;
 }
 .hints span { gap: 8px; padding: 0 17px }
-.hints span + span { border-left: 1px solid #38404e }
+.hints span + span { border-left: 1px solid var(--border) }
 .hints svg { width: 16px }
 .touch-hint, [hidden] { display: none !important }
 @media (pointer: coarse) {
@@ -118,7 +155,7 @@ b { font-weight: normal }
 @media (max-width: 540px) {
   h1 { font-size: 16px }
   header { gap: 6px; padding: 0 12px }
-  header img { width: 25px }
+  .logo { width: 25px }
   select { font-size: 12px; padding: 9px 30px }
   .stages svg:first-child { left: 8px }
   .stages svg:last-child { right: 8px }
@@ -129,4 +166,40 @@ b { font-weight: normal }
 @media (max-height: 520px) {
   .hints, .touch-hint { display: none !important }
   body { min-height: 450px }
+}
+
+.drawing-theme header { background: var(--panel) }
+.drawing-theme canvas { background: var(--viewport) }
+.drawing-theme :is(.views, #reset, details, .hints) { box-shadow: none }
+.drawing-theme .views, .drawing-theme #reset,
+.drawing-theme button[aria-pressed=false] { background: var(--surface) }
+.drawing-theme button { color: var(--text) }
+.drawing-theme .stages svg, .drawing-theme button svg { color: var(--muted) }
+.drawing-theme #visibility svg path { stroke: var(--muted) }
+.drawing-theme button:hover, .drawing-theme #reset:hover, .drawing-theme select:hover {
+  background-color: var(--hover);
+  border-color: var(--border);
+}
+.drawing-theme button[aria-pressed=true] { background: var(--selected); color: var(--selected-text) }
+.drawing-theme button[aria-pressed=true] svg { color: inherit }
+.drawing-theme input[type=checkbox]::before { background: var(--muted) }
+.drawing-theme input[type=checkbox]:checked::before { background: var(--selected-text) }
+.drawing-theme :focus-visible { outline-color: var(--focus) }
+
+/* Preserve the selected option independently of the hovered or focused row. */
+.drawing-theme option { color: var(--text); background: var(--surface) }
+.drawing-theme option:hover { background: var(--hover) }
+.drawing-theme option:checked { color: var(--selected-text); background: var(--selected) }
+@supports (appearance: base-select) {
+  /* Keep the selector sized for the longest stage name as the selection changes. */
+  .drawing-theme #stage { appearance: base-select; width: 270px; white-space: nowrap; overflow: hidden }
+  .drawing-theme select::picker-icon { display: none }
+  .drawing-theme select::picker(select) {
+    appearance: base-select;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .drawing-theme option { padding: 7px 10px }
+  .drawing-theme option:focus-visible { outline-offset: -2px }
 }

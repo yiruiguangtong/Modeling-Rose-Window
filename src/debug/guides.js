@@ -1,4 +1,5 @@
 import { ArrowHelper, BufferGeometry, Group, LineBasicMaterial, LineSegments, Vector3 } from 'three'
+import { sceneColors } from '../rendering/colors.js'
 
 // Keep segments short. Some WebGL drivers drop long lines when one endpoint
 // is behind the camera, leaving gaps in the perspective grid.
@@ -12,7 +13,7 @@ function makeGrid() {
   }
   return new LineSegments(
     new BufferGeometry().setFromPoints(points),
-    new LineBasicMaterial({ color: 0x445065, transparent: true, opacity: 0.5, depthWrite: false }),
+    new LineBasicMaterial({ color: sceneColors.grid, transparent: true, opacity: 0.5, depthWrite: false }),
   )
 }
 
@@ -22,8 +23,8 @@ export function createGuides(container) {
   const labels = []
   const origin = new Vector3()
 
-  function addAxis(name, direction, length, color) {
-    const arrow = new ArrowHelper(direction, origin, length, color, 0.19, 0.12)
+  function addAxis(name, direction, length) {
+    const arrow = new ArrowHelper(direction, origin, length, undefined, 0.19, 0.12)
     axes.add(arrow)
     const label = document.createElement('span')
     label.className = name.toLowerCase()
@@ -31,12 +32,15 @@ export function createGuides(container) {
     container.append(label)
     labels.push({ name, arrow, label, point: direction.multiplyScalar(length + 0.23) })
   }
-  addAxis('X', new Vector3(1, 0, 0), 4.5, 0xff6875)
-  addAxis('Y', new Vector3(0, 1, 0), 4.1, 0x71dd90)
-  addAxis('Z', new Vector3(0, 0, 1), 2.7, 0x639eff)
+  addAxis('X', new Vector3(1, 0, 0), 4.5)
+  addAxis('Y', new Vector3(0, 1, 0), 4.1)
+  addAxis('Z', new Vector3(0, 0, 1), 2.7)
 
   return {
     grid, axes,
+    syncAxisColors() {
+      for (const { arrow, label } of labels) arrow.setColor(getComputedStyle(label).color)
+    },
     update(camera) {
       const front = camera.isOrthographicCamera
       grid.rotation.x = front ? Math.PI / 2 : 0

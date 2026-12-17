@@ -1,5 +1,6 @@
 import './model.css'
 import { Fog, WebGLRenderer } from 'three'
+import { drawingColors, sceneColors } from './rendering/colors.js'
 import { createCameras } from './rendering/cameras.js'
 import { createTestScene } from './rendering/testScene.js'
 import { createGuides } from './debug/guides.js'
@@ -14,10 +15,29 @@ else document.querySelector('#error').hidden = false
 function start() {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   renderer.shadowMap.enabled = true
-  const { scene, objects, ground } = createTestScene()
+  const { scene, objects, ground, setStoneLighting } = createTestScene()
   const guides = createGuides(document.querySelector('#labels'))
   scene.add(guides.grid, guides.axes)
-  scene.fog = new Fog(0x151b25)
+  scene.fog = new Fog(sceneColors.viewport)
+
+  function setDrawingTheme(enabled, stoneView) {
+    const root = document.documentElement
+    root.classList.toggle('drawing-theme', enabled)
+    const styles = getComputedStyle(root)
+    document.querySelector('meta[name=theme-color]').content = styles.getPropertyValue('--page').trim()
+    scene.fog.color.set(styles.getPropertyValue('--viewport').trim())
+    scene.background = enabled ? scene.fog.color : null
+    setStoneLighting(stoneView)
+    guides.syncAxisColors()
+
+    // Render the grid first in the drawing stages so it cannot tint the strokes.
+    const grid = guides.grid.material
+    const gridColor = stoneView ? drawingColors.guide : drawingColors.grid
+    grid.color.set(enabled ? gridColor : sceneColors.grid)
+    grid.opacity = enabled ? 1 : 0.5
+    grid.transparent = grid.fog = grid.toneMapped = !enabled
+    grid.needsUpdate = true
+  }
 
   // Render on input or resize so the viewer uses no animation loop while idle.
   let pending = false
@@ -43,7 +63,7 @@ function start() {
     objects: { ...objects, axes: guides.axes, grid: guides.grid },
     cameras, draw,
   })
-  const stages = setupStages({ scene, objects, cameras, draw })
+  const stages = setupStages({ scene, objects, cameras, draw, setDrawingTheme })
 
   new ResizeObserver(() => {
     if (!canvas.clientWidth || !canvas.clientHeight) return

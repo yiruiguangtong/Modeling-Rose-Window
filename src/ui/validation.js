@@ -3,6 +3,7 @@ import { generateCircle } from '../geometry/primitives.js'
 import { radialFields, radialFrame } from './radial.js'
 import { inspectWindow } from '../validation/validate.js'
 import { examples, fault } from '../validation/examples.js'
+import { drawingColors, levelWidths } from '../rendering/colors.js'
 
 const state = { ...defaults, depth: 3, example: 'Generated window' }
 
@@ -39,14 +40,16 @@ export function reportPanel(report) {
 export function drawInspection(pen, report, settings) {
   const bad = new Set(report.issues.flatMap(issue => [issue.id, issue.other]))
   for (const { element, points } of report.drawable) {
-    if (!bad.has(element.id)) pen.line(points, report.ok ? '#62e5d0' : '#8291ab', 1.8)
+    if (bad.has(element.id)) continue
+    const color = element.level === 1 ? drawingColors.outline : drawingColors.detail
+    pen.line(points, color, levelWidths[element.level - 1])
   }
   for (const { element, points } of report.drawable) {
-    if (bad.has(element.id)) pen.line(points, '#ff637e', 4)
+    if (bad.has(element.id)) pen.line(points, drawingColors.failure, 4)
   }
   if (!report.drawable.length) {
     for (const radius of [settings.opening, settings.radius - settings.frameWidth, settings.radius]) {
-      pen.line(generateCircle(radius).paths[0], '#ff637e')
+      pen.line(generateCircle(radius).paths[0], drawingColors.failure)
     }
   }
 }

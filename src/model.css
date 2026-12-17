@@ -2,13 +2,14 @@
 #tree { padding: 0 8px 10px 0 }
 #tree details { margin: 0 0 0 7px; border: 0; border-left: 1px solid var(--border); border-radius: 0; box-shadow: none }
 #tree summary { padding: 7px; font-size: 12px; font-weight: 500; overflow-wrap: anywhere }
-#tree summary:hover { background: #232d3b }
+#tree summary:hover { background: var(--surface) }
 #tree p { margin: 0 7px 5px; font: 11px/1.5 Consolas, monospace; color: var(--muted) }
-#model-title { color: var(--accent) }
+#model-title { color: var(--text) }
 #stats { font-size: 13px; padding: 10px 16px; border-top: 1px solid var(--border); line-height: 1.6 }
 #report { padding: 10px 16px; border-top: 1px solid var(--border); max-height: 300px; overflow: auto }
-#report.pass { color: var(--accent) }
-#report.fail { color: #ff8296 }
+#report.pass { color: var(--pass) }
+#report.warning { color: var(--warning) }
+#report.fail { color: var(--failure) }
 #report dl { margin-top: 7px; padding: 3px 0 }
 #report dl div { line-height: 24px }
 #report p { font-size: 12px; line-height: 1.45; margin: 6px 0 }
@@ -17,11 +18,11 @@
 #fields select { width: 100%; padding: 6px 10px; appearance: auto }
 #fields input[type=number] {
   width: 94px; margin-left: auto; padding: 5px 8px; border: 1px solid var(--border);
-  border-radius: 6px; background: #10141b; color: var(--accent);
+  border-radius: 6px; background: var(--surface); color: var(--text);
 }
-#fields input:invalid { border-color: #ff8296 }
-#reset-model { background: #25323c; color: var(--accent); width: 100%; justify-content: center; margin: 4px 0 }
-#reset-model:hover { background: #304450 }
+#fields input:invalid { border-color: var(--failure) }
+#reset-model { background: var(--surface); color: var(--text); width: 100%; justify-content: center; margin: 4px 0 }
+#reset-model:hover { background: var(--border) }
 @media (min-width: 821px) {
   body:has(#preset) { --inspector: 314px }
   #fields:has(#preset) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 14px }
@@ -31,17 +32,46 @@
   #fields:has(#preset) label:has(#depth) { grid-column: span 2 }
   #fields:has(#preset) label:has(#riseRatio) { font-size: 11px }
 }
-#fields output { margin-left: auto; font-family: Consolas, monospace; color: var(--accent) }
-#fields input[type=range] { width: 100%; order: 2; margin: 0; height: 14px; cursor: pointer; accent-color: var(--accent) }
+#fields output { margin-left: auto; font-family: Consolas, monospace; color: var(--text) }
+#fields input[type=range] {
+  width: 100%; order: 2; margin: 0; height: 14px; cursor: pointer; accent-color: var(--accent);
+  appearance: none; background: linear-gradient(var(--track), var(--track)) center / 100% 3px no-repeat;
+}
+#fields input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
+}
+#fields input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent);
+}
+.drawing-theme #fields input[type=range] {
+  background-image: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
+}
+.drawing-theme #fields select {
+  appearance: none;
+  padding: 7px 30px 7px 13px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A6AAB2' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+}
+@supports (appearance: base-select) {
+  .drawing-theme #fields select { appearance: base-select }
+}
 #legend { display: flex; flex-wrap: wrap; padding: 0 16px; gap: 5px 12px; font-size: 12px }
+#legend > span { display: inline-flex; align-items: center; gap: 4px }
+.marker { width: 9px; height: 9px; background: currentColor }
+.marker.circle { border-radius: 50% }
+.marker.square { border: 2px solid currentColor; background: transparent }
+.marker.diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
+/* The endpoint diamond fits inside the square at shared coordinates. */
+#labels .marker.square { width: 13px; height: 13px }
 #note { font-size: 12px; line-height: 1.5; margin: 9px 16px 14px; color: var(--muted) }
 #geometry-error {
   position: absolute; z-index: 1; pointer-events: none;
   left: 16px; top: 76px; max-width: min(420px, 85%); padding: 10px 14px;
-  margin: 0; color: #ffb8c2; background: #331e28; border-radius: 8px;
+  margin: 0; color: var(--failure); background: var(--panel); border-radius: 8px;
 }
-#labels .caption { font: 500 14px "Segoe UI", sans-serif; color: #d3deef; white-space: nowrap }
-aside { scrollbar-width: thin; scrollbar-color: #3a4659 transparent }
+#labels .caption { font: 500 14px "Segoe UI", sans-serif; color: var(--text); white-space: nowrap }
+aside { scrollbar-width: thin; scrollbar-color: var(--border) transparent }
 @media (max-width: 540px) {
   #stage { max-width: 52vw }
   #labels .caption { font-size: 11px }

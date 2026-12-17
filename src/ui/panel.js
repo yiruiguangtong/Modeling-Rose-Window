@@ -1,8 +1,10 @@
+import { sceneColors } from '../rendering/colors.js'
+
 const layers = {
-  circle: ['Circle', '<circle cx="12" cy="12" r="9" stroke="#62e5d0"/>'],
-  cube: ['Cube', '<path stroke="#b3aaff" d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>'],
-  axes: ['Coordinate axes', '<path stroke="#91e8a7" d="M10 14V2"/><path stroke="#ff7e88" d="M10 14h12"/><path stroke="#78acff" d="m10 14-8 8"/>'],
-  grid: ['Grid', '<path stroke="#a4afbf" d="M8 3v18m8-18v18M3 8h18M3 16h18"/><rect x="3" y="3" width="18" height="18" rx="1" stroke="#a4afbf"/>'],
+  circle: ['Circle', `<circle cx="12" cy="12" r="9" stroke="${sceneColors.outline}"/>`],
+  cube: ['Cube', '<path stroke="var(--cube-icon)" d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>'],
+  axes: ['Coordinate axes', '<path stroke="var(--axis-y)" d="M10 14V2"/><path stroke="var(--axis-x)" d="M10 14h12"/><path stroke="var(--axis-z)" d="m10 14-8 8"/>'],
+  grid: ['Grid', '<path stroke="var(--muted)" d="M8 3v18m8-18v18M3 8h18M3 16h18"/><rect x="3" y="3" width="18" height="18" rx="1" stroke="var(--muted)"/>'],
 }
 
 export function setupPanel({ cameras, objects, draw }) {
