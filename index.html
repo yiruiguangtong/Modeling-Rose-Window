@@ -23,6 +23,7 @@
       <div id="viewport">
         <canvas aria-label="3D modeling viewport"></canvas>
         <div id="labels" aria-hidden="true"></div>
+        <p id="geometry-error" role="alert" hidden></p>
         <p id="error" role="alert" hidden>WebGL 2 is unavailable. Enable hardware acceleration or try another browser.</p>
         <nav aria-label="Camera">
           <div class="views">
@@ -62,6 +63,10 @@
           <section id="fields"></section>
           <div id="legend"></div>
           <p id="note" role="status"></p>
+        </details>
+        <details id="tree-panel" hidden>
+          <summary>Generation tree</summary>
+          <div id="tree"></div>
         </details>
         <details open>
           <summary>

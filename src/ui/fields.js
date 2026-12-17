@@ -16,7 +16,7 @@ export function createFields(container, state, refresh) {
     }
     field(key, title, input)
   }
-  function range(key, title, min, max, step = 1) {
+  function range(key, title, min, max, step = 1, onChange) {
     const input = document.createElement('input')
     Object.assign(input, { type: 'range', min, max, step, value: state[key] })
     const label = field(key, title, input)
@@ -26,6 +26,7 @@ export function createFields(container, state, refresh) {
     input.oninput = () => {
       state[key] = input.valueAsNumber
       value.value = input.value
+      onChange?.(state[key])
       refresh()
     }
   }

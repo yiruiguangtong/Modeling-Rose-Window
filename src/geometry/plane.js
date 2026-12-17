@@ -2,8 +2,10 @@ export const TAU = 2 * Math.PI
 export const EPS = 1e-8
 export const origin = { x: 0, y: 0 }
 
+export class GeometryError extends RangeError {}
+
 export function requireGeometry(condition, message) {
-  if (!condition) throw new RangeError(message)
+  if (!condition) throw new GeometryError(message)
 }
 
 export function length(value, name) {

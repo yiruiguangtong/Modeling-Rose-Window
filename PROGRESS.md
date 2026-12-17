@@ -37,3 +37,45 @@ The spring circle marks where the straight sides meet the pointed arch.
 - Circular boundaries use 32 segments per sector. A too-large central opening
   or frame can leave insufficient depth. The UI explains the conflict and
   retains the last valid drawing. This is a planar construction.
+
+### Stage 3 · Hierarchical generation
+
+Stage 2 checkpoint `867344a`. Open `#stage-3` for the latest drawing.
+Batch 1 is ready for acceptance. Batches 2 and 3 have not started.
+
+| Depth | Newly added geometry at the default settings | Added | Total |
+| --- | --- | ---: | ---: |
+| 1 | Outer frame, central ring, main arches and sector ribs | 26 | 26 |
+| 2 | Circular openings, mullions, paired lancets and a subdivided center | 61 | 87 |
+| 3 | Foils, smaller arch openings and a second central subdivision | 61 | 148 |
+
+Each node has a local pose and dimensions, generation level, parent ID and
+children. The generation tree shows all generated nodes including grouping
+regions. Use **Through level** or **Only this level** to control which
+geometry is drawn. Depth and minimum feature size bound the recursion.
+When the main construction cannot fit, a viewport warning identifies the
+constraint. Leaving that stage restores its last valid settings.
+
+- `npm test` passed 34/34 across four test files. Coverage includes sampled
+  child containment in every ancestor, shared crown contacts, preservation
+  of prior levels, complete sector rotation, recursive size cutoffs and
+  rejection of impossible parameters.
+- Chrome verified all four stage links, level replay and isolation, tree
+  expansion, parameter changes, invalid edit recovery and a phone viewport.
+  No browser console errors. The 24-sector inspection exposed disconnected
+  oculi when the lancets were omitted. The crown and oculus now share both
+  analytically computed tangent points, covered by a regression test.
+- `npm run build` passed. Vite reports a 581 kB minified JavaScript chunk
+  (150 kB gzip), above its default 500 kB warning threshold.
+- Containment tests use sampled vertices against analytic regions. The
+  minimum size applies to feature dimensions, not gaps between strokes.
+  Closely spaced lines can merge visually at low zoom. A general intersection
+  checker, solid cross-sections and extrusion belong to Batch 2.
+
+#### Browser captures
+
+[Gallery](docs/batch-1/gallery.png) · [Arch](docs/batch-1/arch.png) ·
+[Radial layout](docs/batch-1/radial.png) · [Depth 1](docs/batch-1/hierarchy1.png) ·
+[Depth 2](docs/batch-1/hierarchy2.png) · [Depth 3](docs/batch-1/hierarchy3.png) ·
+[Tree](docs/batch-1/tree.png) · [6 sectors](docs/batch-1/six.png) ·
+[24 sectors](docs/batch-1/dense.png)

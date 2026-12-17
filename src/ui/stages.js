@@ -1,10 +1,11 @@
 import { createDrawing } from '../rendering/drawing.js'
+import { GeometryError } from '../geometry/plane.js'
 import { createFields } from './fields.js'
 import { gallery } from './gallery.js'
-
 import { radial } from './radial.js'
+import { hierarchy } from './hierarchy.js'
 
-const stages = [{ title: 'Test scene' }, gallery, radial]
+const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy]
 const get = id => document.getElementById(id)
 
 export function setupStages({ scene, objects, cameras, draw }) {
@@ -13,6 +14,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
   selector.onchange = () => { location.hash = 'stage-' + selector.value }
   let stage, drawing, result
   const saved = new Map()
+  const validStates = new Map()
 
   function refresh({ rebuild = false } = {}) {
     if (rebuild) {
@@ -35,7 +37,8 @@ export function setupStages({ scene, objects, cameras, draw }) {
         get('legend').append(tag)
       }
       note.textContent = model.note
-      note.className = ''
+      get('geometry-error').hidden = true
+      validStates.set(stage, { ...stage.state })
       const fit = model.frame.width !== result?.frame.width || model.frame.height !== result?.frame.height
       result = model
       cameras.setFrame(model.frame)
@@ -44,13 +47,17 @@ export function setupStages({ scene, objects, cameras, draw }) {
       draw()
     } catch (error) {
       next.dispose()
-      if (!(error instanceof RangeError)) throw error
-      note.className = 'invalid'
-      note.textContent = error.message + (result ? ' Showing last valid drawing.' : '')
+      if (!(error instanceof GeometryError)) throw error
+      const warning = get('geometry-error')
+      warning.hidden = false
+      warning.textContent = error.message + (result ? ' Showing last valid drawing.' : '')
     }
   }
 
   function switchStage() {
+    // Keep the last accepted parameters for a stage when leaving a failed edit.
+    if (validStates.has(stage)) Object.assign(stage.state, validStates.get(stage))
+    get('geometry-error').hidden = true
     const index = stages.findIndex((_, i) => location.hash === '#stage-' + i)
     selector.selectedIndex = index < 0 ? stages.length - 1 : index
     stage = stages[selector.selectedIndex]
@@ -59,6 +66,8 @@ export function setupStages({ scene, objects, cameras, draw }) {
     drawing = result = undefined
     cameras.setFrame(undefined)
     get('model').hidden = !active
+    get('tree-panel').hidden = !stage.debug
+    get('tree').replaceChildren()
     get('model-title').textContent = stage.title
     get('model').open = true
     for (const label of get('visibility').children) {

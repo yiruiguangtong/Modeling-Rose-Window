@@ -1,0 +1,133 @@
+import { TAU, EPS, polar, transform, requireGeometry, length } from '../geometry/plane.js'
+import { generatePointedArch, generateCircle, generateTrefoil, generateQuatrefoil } from '../geometry/primitives.js'
+import { circularBoundary, radialLayout, riseRatio } from '../layout/radial.js'
+import { node, walk } from './tree.js'
+
+export const minimum = 0.14
+
+// Include contact points explicitly so independently sampled circles meet.
+function circle(parent, type, level, radius, pose, angles) {
+  const samples = generateCircle(radius).paths[0].slice(0, -1)
+  for (const angle of angles) {
+    const p = polar(radius, angle)
+    if (!samples.some(q => Math.hypot(p.x - q.x, p.y - q.y) < EPS)) samples.push(p)
+  }
+  samples.sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x))
+  return node(parent, type, level, { radius }, [[...samples, samples[0]]], pose)
+}
+
+function insertFoil(parent, level, lobes, limit) {
+  const { radius } = parent.dimensions
+  // The diameter of a single lobe equals the outer radius.
+  if (radius < limit) return
+  const generate = lobes === 3 ? generateTrefoil : generateQuatrefoil
+  node(parent, lobes === 3 ? 'Trefoil' : 'Quatrefoil', level, { radius }, generate(radius).paths)
+}
+
+// Pack n equal circles between a concentric hub and its containing circle.
+// Two neighboring centers are 2 * (R - r) * sin(pi/n) apart. Set this to 2r.
+function subdivideDisk(parent, radius, rules) {
+  const { sectors, depth, limit } = rules
+  const level = parent.level + 1
+  if (level > depth) return
+  const s = Math.sin(Math.PI / sectors)
+  const r = radius * s / (1 + s)
+  const hubRadius = radius - 2 * r
+  if (Math.min(2 * r, 2 * hubRadius) < limit) return
+  const hub = node(parent, 'Hub', level, { radius: hubRadius }, [circularBoundary(hubRadius, sectors)])
+  for (let i = 0; i < sectors; i++) {
+    const angle = i * TAU / sectors
+    const pose = { ...polar(radius - r, angle + Math.PI / 2), angle }
+    const opening = circle(parent, 'Roundel', level, r, pose,
+      [-Math.PI / sectors, Math.PI + Math.PI / sectors, Math.PI / 2 + TAU / 3, Math.PI / 2 - TAU / 3])
+    if (level < depth) insertFoil(opening, level + 1, 3, limit)
+  }
+  subdivideDisk(hub, hubRadius, rules)
+}
+
+// The oculus center lies r above the spring line. Internal tangency
+// gives c² + r² = (R - r)², where c is the crown circle's center offset.
+function crownContacts(a) {
+  const radius = a * (riseRatio ** 2 + 1) / 2
+  const r = (a * riseRatio) ** 2 / (2 * radius)
+  const angle = Math.atan2(r, radius - a)
+  return { r, angles: [angle, Math.PI - angle] }
+}
+
+// Keep the sides radial and terminate them on the collar. The shared foot
+// already belongs to the collar, so it is drawn just once.
+function archPath(inner, halfAngle, a, spring) {
+  const crown = generatePointedArch(2 * a, a * riseRatio).paths[0].map(transform({ y: spring }))
+  const { r, angles } = crownContacts(a)
+  for (const angle of angles) crown.push(polar(r, angle, { x: 0, y: spring + r }))
+  crown.sort((p, q) => p.x - q.x)
+  return [polar(inner, Math.PI / 2 + halfAngle), ...crown, polar(inner, Math.PI / 2 - halfAngle)]
+}
+
+function subdivideArch(arch, rules) {
+  const { depth, limit, tick } = rules
+  const { inner, halfSpan, spring, halfAngle } = arch.dimensions
+  const level = arch.level + 1
+  if (level > depth) return
+
+  // Place an oculus above the spring line. Its bottom touches the mullion.
+  const { r, angles } = crownContacts(halfSpan)
+  if (2 * r < limit) return
+  const oculus = circle(arch, 'Oculus', level, r, { y: spring + r }, angles)
+  if (level < depth) insertFoil(oculus, level + 1, 4, limit)
+
+  // Each sub-arch occupies less than half the parent's angle. Reserve
+  // one collar sampling interval on each side so the ribs have space.
+  const tilt = halfAngle / 2
+  const angle = tilt - tick
+  if (angle <= 0) return
+  const a = spring * Math.tan(angle) / (1 + riseRatio * Math.tan(angle))
+  const childSpring = spring - riseRatio * a
+  const footWidth = 2 * inner * Math.sin(angle)
+  if (Math.min(footWidth, childSpring - inner, 2 * a) < limit) return
+
+  node(arch, 'Mullion', level, { length: spring - inner },
+    [[{ x: 0, y: inner }, { x: 0, y: spring }]])
+  for (const side of [-1, 1]) {
+    const child = node(arch, 'Lancet', level,
+      { inner, halfSpan: a, spring: childSpring, halfAngle: angle },
+      [archPath(inner, angle, a, childSpring)], { angle: side * tilt })
+    subdivideArch(child, rules)
+  }
+}
+
+export function generateTracery(params) {
+  const { depth, minFeature: limit = minimum } = params
+  requireGeometry(Number.isInteger(depth) && depth >= 1 && depth <= 3,
+    'Choose a generation depth from 1 to 3.')
+  length(limit, 'Minimum feature size')
+  const layout = radialLayout(params)
+  const { sectors, radius, frame, center, inner, outer, opening, step, halfAngle,
+    halfSpan, spring, frameWidth, collar } = layout
+  const smallest = Math.min(frameWidth, collar, 2 * opening, 2 * inner * Math.sin(halfAngle),
+    spring - inner, 2 * halfSpan)
+  requireGeometry(smallest + EPS >= limit,
+    'The main arch or ring is too small. Increase the available space or reduce the minimum size.')
+
+  const rules = { depth, sectors, limit, tick: step / 32 }
+  const root = node(null, 'Window', 0, { radius })
+  node(root, 'Outer frame', 1, { radius, width: frameWidth }, frame)
+  const central = node(root, 'Central ring', 1, { radius: inner, opening }, center)
+  subdivideDisk(central, opening, rules)
+
+  for (const unit of layout.units) {
+    const sector = node(root, 'Sector', 1, { inner, outer, angle: step }, [], { angle: unit.angle })
+    node(sector, 'Radial rib', 1, { length: outer - inner },
+      [[{ x: 0, y: inner }, { x: 0, y: outer }]], { angle: -step / 2 })
+    const arch = node(sector, 'Main arch', 1, { inner, halfSpan, spring, halfAngle },
+      [archPath(inner, halfAngle, halfSpan, spring)])
+    subdivideArch(arch, rules)
+  }
+
+  const nodes = [...walk(root)]
+  const levels = Array.from({ length: depth }, (_, i) =>
+    nodes.filter(({ element }) => element.paths.length && element.level === i + 1).length)
+  requireGeometry(levels.every(count => count > 0),
+    'No subdivision fits at this depth. Reduce the minimum size or choose a lower depth.')
+  return { root, nodes, layout, levels }
+}

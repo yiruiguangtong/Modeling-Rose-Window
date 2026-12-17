@@ -1,8 +1,8 @@
 # Tracery Lab
 
 An incremental Three.js course project for procedural Gothic rose windows.
-Only Stage 0 is implemented. Its test scene lets you check camera projections,
-lighting and construction guides before building a window.
+Stages 0–3 are implemented. The window drawings are Gothic-inspired planar
+constructions. Historical accuracy and structural performance are unverified.
 
 ## Run locally
 
@@ -17,6 +17,37 @@ Open the local address printed by Vite. In Windows PowerShell, use `npm.cmd`
 if script execution policy blocks `npm.ps1`. The project pins Rollup's
 WebAssembly package because Windows Application Control blocked its native
 module on the development machine.
+
+## Inspect Batch 1
+
+The stage selector in the header changes the drawing. You can also append
+`#stage-0`, `#stage-1`, `#stage-2` or `#stage-3` to the local URL. The latest
+stage opens by default. Front view is best for checking dimensions.
+
+1. **Primitive gallery** shows all six constructions. Select **Pointed arch**,
+   enable **Sampled points** and vary the rise. The crown uses two circles.
+   The foil profiles follow the exposed arcs of three or four overlapping
+   circles. The guide colors identify centers, controls and endpoints.
+2. **Radial layout** divides the annulus into equal sectors. Each pointed
+   opening follows the central collar and meets the outer frame. Try 6, 8,
+   12, 16 and 24 sectors. The orange lines show sector boundaries. The camera
+   refits when the radius changes. Enable **Grid** for a unit reference.
+3. **Hierarchy** builds a tree of local regions. Drag **Generation depth** from
+   1 through 3. Use **Inspect level** to replay the generated levels, or choose
+   **Only this level** to see a single pass in isolation. Collapse **Hierarchy**
+   to give **Generation tree** more space. Expand a sector and its main arch
+   to inspect the local pose, dimensions and descendants. The root and sector
+   regions organize the tree and are excluded from visible object counts.
+
+The minimum feature setting measures model dimensions such as ring widths,
+arch spans, jamb heights, opening diameters and lobe diameters. It stops
+subdivision when a feature would be too small. It does not impose a
+minimum distance between every pair of strokes. Try six sectors to see
+more nested arches, or 24 to see the size cutoff. Invalid primary dimensions
+produce a warning and leave the last valid drawing on screen. Switching
+stages discards the failed edit. Refresh to restore all default parameters.
+
+See [PROGRESS.md](PROGRESS.md) for test results and limitations.
 
 ## Inspect Stage 0
 
@@ -46,7 +77,7 @@ npm run build
 npm run preview
 ```
 
-Vitest checks placement, camera framing at three viewport sizes and
-undistorted orthographic projection. Use the inspection steps above to check
+Vitest checks camera framing, primitive construction, radial symmetry,
+hierarchy, containment and termination. Use the inspection steps above to check
 interaction and rendering in the browser. See [the implementation plan](PLAN.md)
 for later stages and risks.
