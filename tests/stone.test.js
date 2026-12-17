@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { Raycaster, Vector3 } from 'three'
 import { defaults } from '../src/layout/radial.js'
 import { inspectWindow } from '../src/validation/validate.js'
-import { buildStone, disposeStone, stoneDefaults } from '../src/meshing/stone.js'
+import { buildStone, disposeStone } from '../src/meshing/stone.js'
+import { stoneDefaults } from '../src/rules/parameters.js'
 
 const { report } = inspectWindow({ ...defaults, depth: 3 })
 const build = options => buildStone(report, { ...stoneDefaults, ...options })

@@ -6,12 +6,13 @@ export function createFields(container, state, refresh) {
     container.append(label)
     return label
   }
-  function select(key, title, choices, rebuild = false) {
+  function select(key, title, choices, rebuild = false, onChange) {
     const input = document.createElement('select')
     for (const choice of choices) input.add(new Option(choice, choice))
     input.value = state[key]
     input.onchange = () => {
       state[key] = input.value
+      onChange?.(state[key])
       refresh({ rebuild })
     }
     field(key, title, input)
@@ -40,5 +41,24 @@ export function createFields(container, state, refresh) {
     }
     field(key, title, input)
   }
-  return { select, range, toggle }
+  function number(key, title, min, max) {
+    const input = document.createElement('input')
+    Object.assign(input, { type: 'number', min, max, step: 1, value: state[key], required: true })
+    input.oninput = () => {
+      state[key] = input.valueAsNumber
+      refresh()
+    }
+    field(key, title, input)
+  }
+  function action(key, title, onClick) {
+    const button = document.createElement('button')
+    button.id = key
+    button.textContent = title
+    button.onclick = () => {
+      onClick()
+      refresh({ rebuild: true, reset: true })
+    }
+    container.append(button)
+  }
+  return { select, range, toggle, number, action }
 }

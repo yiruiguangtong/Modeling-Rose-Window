@@ -12,32 +12,38 @@ export function circularBoundary(radius, sectors) {
   return [...path, path[0]]
 }
 
-export function radialLayout({ radius, sectors, opening, frameWidth }) {
+export function radialLayout({ radius, sectors, opening, frameWidth, riseRatio: ratio = riseRatio,
+  archTicks = 14, collarFraction = 0.035 }) {
   length(radius, 'Window radius')
   length(opening, 'Opening radius')
   length(frameWidth, 'Frame width')
+  requireGeometry(Number.isFinite(ratio) && ratio >= 1.2 && ratio <= 1.9,
+    'Arch rise must be 1.2 to 1.9 times the half-span.')
+  requireGeometry([10, 12, 14].includes(archTicks) && collarFraction >= 0.035 && collarFraction <= 0.06,
+    'Invalid sector clearance or collar thickness.')
   requireGeometry(Number.isInteger(sectors) && sectors >= 6 && sectors <= 24,
     'Choose an integer sector count from 6 to 24.')
   const step = TAU / sectors
   const outer = radius - frameWidth
-  const collar = 0.035 * radius
+  const collar = collarFraction * radius
   const inner = opening + collar
   const depth = outer - inner
   requireGeometry(depth >= 0.24 * radius - EPS,
     'Too little space between rings. Reduce the opening or frame width.')
 
-  // Draw one sector around +Y. Leave 1/8 of its angle for the ribs.
-  // At the spring line, a = spring * tan(t) and spring = outer - riseRatio * a.
-  const t = 7 / 8 * step / 2
+  // Draw one sector around +Y. Reserve at least 1/8 of its angle for ribs.
+  // At the spring line, a = spring * tan(t) and spring = outer - ratio * a.
+  const t = archTicks * step / 32
   const slope = Math.tan(t)
-  const halfSpan = outer * slope / (1 + riseRatio * slope)
-  const rise = riseRatio * halfSpan
+  const halfSpan = outer * slope / (1 + ratio * slope)
+  const rise = ratio * halfSpan
   const spring = outer - rise
   requireGeometry(spring > inner + EPS,
     'The arch needs more radial depth. Reduce the opening or increase the sector count.')
   const crown = generatePointedArch(2 * halfSpan, rise).paths[0].map(transform({ y: spring }))
-  // Follow the same 28 edges as the collar, from right to left.
-  const foot = Array.from({ length: 29 }, (_, j) => polar(inner, Math.PI / 2 + (j - 14) * step / 32))
+  // Follow the same edges as the collar, from right to left.
+  const foot = Array.from({ length: 2 * archTicks + 1 }, (_, j) =>
+    polar(inner, Math.PI / 2 + (j - archTicks) * step / 32))
   const profile = [...crown, ...foot, crown[0]]
   const frame = [circularBoundary(radius, sectors), circularBoundary(outer, sectors).reverse()]
   const center = [circularBoundary(inner, sectors), circularBoundary(opening, sectors).reverse()]

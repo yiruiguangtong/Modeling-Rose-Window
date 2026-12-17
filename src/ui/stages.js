@@ -6,8 +6,9 @@ import { radial } from './radial.js'
 import { hierarchy } from './hierarchy.js'
 import { validation, reportPanel } from './validation.js'
 import { structure } from './structure.js'
+import { designer } from './designer.js'
 
-const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation, structure]
+const stages = [{ title: 'Test scene' }, gallery, radial, hierarchy, validation, structure, designer]
 const get = id => document.getElementById(id)
 
 export function setupStages({ scene, objects, cameras, draw }) {
@@ -18,7 +19,7 @@ export function setupStages({ scene, objects, cameras, draw }) {
   const saved = new Map()
   const validStates = new Map()
 
-  function refresh({ rebuild = false } = {}) {
+  function refresh({ rebuild = false, reset = false } = {}) {
     if (rebuild) {
       get('fields').replaceChildren()
       stage.fields(createFields(get('fields'), stage.state, refresh))
@@ -42,12 +43,15 @@ export function setupStages({ scene, objects, cameras, draw }) {
       get('stats').hidden = !model.stats
       get('stats').textContent = model.stats ?? ''
       reportPanel(model.report)
-      get('geometry-error').hidden = true
+      const failed = stage.perspective && model.report?.ok === false
+      get('geometry-error').hidden = !failed
+      if (failed) get('geometry-error').textContent = 'FAIL · ' + model.report.issues[0].reason
       if (model.report?.ok !== false) validStates.set(stage, { ...stage.state })
       const fit = model.frame.width !== result?.frame.width || model.frame.height !== result?.frame.height
       result = model
       cameras.setFrame(model.frame)
-      if (fit) cameras.reset()
+      if (reset) document.querySelector('[data-view=perspective]').click()
+      else if (fit) cameras.reset()
       stage.debug?.(model)
       draw()
     } catch (error) {
@@ -55,7 +59,9 @@ export function setupStages({ scene, objects, cameras, draw }) {
       if (!(error instanceof GeometryError)) throw error
       const warning = get('geometry-error')
       warning.hidden = false
-      warning.textContent = error.message + (result ? ' Showing last valid drawing.' : '')
+      warning.textContent = 'FAIL · ' + error.message + (result?.report?.ok === false
+        ? ' Showing the previous diagnostic.' : result ? ' Showing last valid drawing.' : '')
+      reportPanel(undefined)
     }
   }
 

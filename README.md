@@ -1,7 +1,7 @@
 # Tracery Lab
 
 An incremental Three.js course project for procedural Gothic rose windows.
-Stages 0–5 are implemented. The windows are Gothic-inspired geometric
+Stages 0–6 are implemented. The windows are Gothic-inspired geometric
 constructions. Historical accuracy and structural performance are unverified.
 
 ## Run locally
@@ -18,11 +18,54 @@ if script execution policy blocks `npm.ps1`. The project pins Rollup's
 WebAssembly package because Windows Application Control blocked its native
 module on the development machine.
 
+## Inspect Batch 2
+
+The app opens on **Stage 6 · Window generator**. The selector in the header
+keeps every stage accessible. Direct links use URL fragments from `#stage-0`
+through `#stage-6`.
+
+| Preset | Construction | Default seed |
+| --- | --- | ---: |
+| Radial Arch Window | 16 sectors, one level of pointed arches and radial ribs | 33 |
+| Foil-Based Rose Window | 8 sectors with circular openings tangent to the arch sides and quatrefoils | 19 |
+| Hierarchical Mixed Tracery Window | 12 sectors, paired lancets, trefoils and quatrefoils | 42 |
+
+Change **Generation depth** to enable secondary subdivision at level 2
+and ornament insertion at level 3. Roundels occupy the lower arch wherever
+they fit. Lancets divide the same space into two smaller arches. The rise
+control is the ratio of arch height to half-span. Small secondary geometry
+stops at the selected minimum feature size.
+
+An integer seed from 0 to 999999 controls the angular clearance, central
+collar width and placement of mixed foils. The same choices apply to all
+sectors to preserve symmetry. To reproduce a result, keep both the seed
+and the other parameters. **Reset defaults** restores the mixed preset,
+seed 42 and perspective camera. **Reset** on the viewport only resets the
+camera. Scroll the right panel to see mesh statistics and the validation
+report. Each stage keeps its own parameters.
+
+### Validation and extrusion
+
+Stage 4 checks the sampled 2D construction. Select an inspection case to
+inject one fault into a fresh copy. The red overlay identifies affected
+members. Scroll the report to read the node IDs and failed rules. Return
+to **Generated window** for the usual parameter checks.
+
+Stage 5 sweeps a rectangular or shallow-beveled cross-section along each
+validated path. The front and rear surfaces are connected by actual side
+walls. Each arch and straight rib has end caps. Circular bands and foils
+have no caps across their openings. Frame depth is the full depth setting.
+Smaller members are recessed and limited in width to fit their local
+dimensions. The bevel cuts into the profile and is capped on thin members.
+Use **Front** and switch between **2D paths** and **3D stone** to compare.
+
+The model consists of separate intersecting meshes at structural joints.
+There is no Boolean union or claim of a watertight assembly. PASS describes
+the sampled 2D paths. It does not certify the topology of the combined solid.
+
 ## Inspect Batch 1
 
-The stage selector in the header changes the drawing. You can also append
-`#stage-0`, `#stage-1`, `#stage-2` or `#stage-3` to the local URL. The latest
-stage opens by default. Front view is best for checking dimensions.
+Front view is best for checking dimensions.
 
 1. **Primitive gallery** shows all six constructions. Select **Pointed arch**,
    enable **Sampled points** and vary the rise. The crown uses two circles.
@@ -48,25 +91,6 @@ produce a warning and leave the last valid drawing on screen. Switching
 stages discards the failed edit. Refresh to restore all default parameters.
 
 See [PROGRESS.md](PROGRESS.md) for test results and limitations.
-
-## Inspect Batch 2
-
-Stage 4 checks the sampled 2D construction. Select an inspection case to
-inject one fault into a fresh copy. The red overlay identifies affected
-members. Expand the report by scrolling to read the node IDs and failed
-rules. Return to **Generated window** for the usual parameter checks.
-
-Stage 5 sweeps a rectangular or shallow-beveled cross-section along each
-validated path. The front and rear surfaces are connected by actual side
-walls. Each arch and straight rib has end caps. Circular bands and foils
-have no caps across their openings. Frame depth is the full depth setting.
-Smaller members are recessed and limited in width to fit their local
-dimensions. The bevel cuts into the profile and is capped on thin members.
-Use **Front** and switch between **2D paths** and **3D stone** to compare.
-
-The model consists of separate intersecting meshes at structural joints.
-There is no Boolean union or claim of a watertight assembly. PASS describes
-the sampled 2D paths. It does not certify the topology of the combined solid.
 
 ## Inspect Stage 0
 
@@ -97,6 +121,7 @@ npm run preview
 ```
 
 Vitest checks camera framing, primitive construction, radial symmetry,
-hierarchy, containment and termination. Use the inspection steps above to check
+hierarchy, containment, termination, fault detection, mesh construction,
+seed repeatability and disposal. Use the inspection steps above to check
 interaction and rendering in the browser. See [the implementation plan](PLAN.md)
 for later stages and risks.

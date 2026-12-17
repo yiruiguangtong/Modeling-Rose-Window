@@ -36,6 +36,21 @@ export function reportPanel(report) {
   }
 }
 
+export function drawInspection(pen, report, settings) {
+  const bad = new Set(report.issues.flatMap(issue => [issue.id, issue.other]))
+  for (const { element, points } of report.drawable) {
+    if (!bad.has(element.id)) pen.line(points, report.ok ? '#62e5d0' : '#8291ab', 1.8)
+  }
+  for (const { element, points } of report.drawable) {
+    if (bad.has(element.id)) pen.line(points, '#ff637e', 4)
+  }
+  if (!report.drawable.length) {
+    for (const radius of [settings.opening, settings.radius - settings.frameWidth, settings.radius]) {
+      pen.line(generateCircle(radius).paths[0], '#ff637e')
+    }
+  }
+}
+
 export const validation = {
   title: 'Geometry validation', state,
   fields(fields) {
@@ -45,18 +60,7 @@ export const validation = {
   },
   render(pen) {
     const { report } = inspectWindow(state, fault(state.example))
-    const bad = new Set(report.issues.flatMap(issue => [issue.id, issue.other]))
-    for (const { element, points } of report.drawable) {
-      if (!bad.has(element.id)) pen.line(points, report.ok ? '#62e5d0' : '#8291ab', 1.8)
-    }
-    for (const { element, points } of report.drawable) {
-      if (bad.has(element.id)) pen.line(points, '#ff637e', 4)
-    }
-    if (!report.drawable.length) {
-      for (const radius of [state.opening, state.radius - state.frameWidth, state.radius]) {
-        pen.line(generateCircle(radius).paths[0], '#ff637e')
-      }
-    }
+    drawInspection(pen, report, state)
     return { report, count: report.elements, frame: radialFrame(state.radius),
       note: 'Sampled 2D paths. Shared joints are permitted. Red marks failed elements.' }
   },

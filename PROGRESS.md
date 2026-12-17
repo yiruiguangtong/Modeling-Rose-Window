@@ -41,7 +41,7 @@ The spring circle marks where the straight sides meet the pointed arch.
 ### Stage 3 · Hierarchical generation
 
 Stage 2 checkpoint `867344a`. Open `#stage-3` for the latest drawing.
-Batch 1 is ready for acceptance. Batches 2 and 3 have not started.
+Batch 1 was accepted before work began on Stage 4.
 
 | Depth | Newly added geometry at the default settings | Added | Total |
 | --- | --- | ---: | ---: |
@@ -119,3 +119,41 @@ The default has 148 meshes, 146,208 vertices and 292,176 triangles.
   Boolean-unioned or tested for watertightness. Recessed secondary elements
   use reduced widths and depths. Sharp corners may replace short adjoining
   chords with longer ones to avoid folded offsets.
+
+### Stage 6 · Window generator
+
+Stage 5 checkpoint `b0c1712`. Open `#stage-6` for the unified controls.
+Batch 2 is ready for acceptance. Batch 3 has not started.
+
+| Default preset | Seed | Meshes | Triangles | Sampled 2D validation |
+| --- | ---: | ---: | ---: | --- |
+| Radial Arch Window | 33 | 34 | 30,848 | PASS |
+| Foil-Based Rose Window | 19 | 76 | 192,064 | PASS |
+| Hierarchical Mixed Tracery Window | 42 | 148 | 292,176 | PASS |
+
+All three presets share the same construction, validation and meshing code.
+The seed sets collar thickness, angular clearance and mixed foil placement.
+The lower roundel rule uses a circle tangent to both radial jambs and the
+collar. The paired lancet rule recursively splits the available arch.
+
+- `npm test` passed 71/71 across seven files. Twelve successive rebuilds
+  released every replaced geometry and shared material. No default preset
+  produced collapsed triangles or inverted front/back faces in the tests.
+- A separate sweep built and validated 105 configurations with varied seeds,
+  sector counts and rise ratios. Chrome exercised stages 0–6, invalid inputs,
+  preset switching, 2D and 3D views, default reset and a mobile viewport.
+  No browser console errors.
+- `npm run build` passed. Vite reported a 598 kB minified JavaScript chunk
+  (157 kB gzip), above its default warning threshold. Dense models can be
+  slower to rebuild. A smaller feature cutoff allows more nested members.
+- The Stage 4 sampling limits and Stage 5 separate-mesh limitations still
+  apply. The model uses a plain inspection material. Glass and presentation
+  features are reserved for Batch 3.
+
+#### Browser captures
+
+[Validation](docs/batch-2/validation.png) · [Crossing rib](docs/batch-2/crossing.png) ·
+[Stone](docs/batch-2/stone.png) · [Front](docs/batch-2/front-stone.png) ·
+[Side](docs/batch-2/side-stone.png) · [Wireframe](docs/batch-2/wireframe.png) ·
+[Radial](docs/batch-2/radial-3d.png) · [Foils](docs/batch-2/foil-3d.png) ·
+[Mixed](docs/batch-2/mixed-3d.png)

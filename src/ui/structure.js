@@ -1,7 +1,9 @@
 import { defaults } from '../layout/radial.js'
 import { inspectWindow } from '../validation/validate.js'
-import { buildStone, stoneDefaults } from '../meshing/stone.js'
+import { buildStone } from '../meshing/stone.js'
+import { stoneDefaults } from '../rules/parameters.js'
 import { radialFrame } from './radial.js'
+import { drawInspection } from './validation.js'
 
 export const structureDefaults = { ...defaults, ...stoneDefaults, depth: 3, wireframe: false, view: '3D stone' }
 
@@ -15,21 +17,18 @@ export function stoneFields(fields) {
 
 // Each viewer caches one validated 2D result. Changing only the section
 // or display mode reuses that result without retaining old meshes.
-export function structureRenderer(state) {
+export function structureRenderer(state, resolve = value => value) {
   let key, report
   return pen => {
     const { width, stoneDepth, bevel, view, wireframe, ...geometry } = state
     const next = JSON.stringify(geometry)
     if (key !== next) {
-      report = inspectWindow(geometry).report
+      report = inspectWindow(resolve(geometry)).report
       key = next
     }
     const frame = radialFrame(state.radius)
     if (view === '2D paths' || !report.ok) {
-      const bad = new Set(report.issues.flatMap(issue => [issue.id, issue.other]))
-      for (const { element, points } of report.drawable) {
-        pen.line(points, bad.has(element.id) ? '#ff637e' : '#62e5d0')
-      }
+      drawInspection(pen, report, state)
       return { frame, report, count: report.elements, triangles: 0,
         note: report.ok ? 'Validated paths before adding width.' : 'Generation stopped. Resolve the validation issues.' }
     }

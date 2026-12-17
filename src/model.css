@@ -15,6 +15,22 @@
 #fields { border-top: 1px solid var(--border); padding: 8px 16px }
 #fields label { display: flex; flex-wrap: wrap; align-items: center; padding: 6px 0; gap: 5px; font-size: 13px }
 #fields select { width: 100%; padding: 6px 10px; appearance: auto }
+#fields input[type=number] {
+  width: 94px; margin-left: auto; padding: 5px 8px; border: 1px solid var(--border);
+  border-radius: 6px; background: #10141b; color: var(--accent);
+}
+#fields input:invalid { border-color: #ff8296 }
+#reset-model { background: #25323c; color: var(--accent); width: 100%; justify-content: center; margin: 4px 0 }
+#reset-model:hover { background: #304450 }
+@media (min-width: 821px) {
+  body:has(#preset) { --inspector: 314px }
+  #fields:has(#preset) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 14px }
+  #fields:has(#preset) label:has(#preset,#seed,#subdivision,#ornament,#view,#wireframe), #reset-model { grid-column: span 2 }
+  #fields:has(#preset) label { font-size: 12px; padding: 4px 0 }
+  #fields:has(#preset) label:has(#view,#subdivision,#ornament) select { margin-left: auto; max-width: 134px }
+  #fields:has(#preset) label:has(#depth) { grid-column: span 2 }
+  #fields:has(#preset) label:has(#riseRatio) { font-size: 11px }
+}
 #fields output { margin-left: auto; font-family: Consolas, monospace; color: var(--accent) }
 #fields input[type=range] { width: 100%; order: 2; margin: 0; height: 14px; cursor: pointer; accent-color: var(--accent) }
 #legend { display: flex; flex-wrap: wrap; padding: 0 16px; gap: 5px 12px; font-size: 12px }

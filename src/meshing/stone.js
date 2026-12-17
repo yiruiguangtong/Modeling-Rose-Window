@@ -2,8 +2,6 @@ import { Group, Mesh, MeshStandardMaterial } from 'three'
 import { requireGeometry, length } from '../geometry/plane.js'
 import { sweep } from './sweep.js'
 
-export const stoneDefaults = { width: 0.1, stoneDepth: 0.48, bevel: 0.014 }
-
 // Related members are recessed progressively, avoiding coplanar surfaces
 // where a secondary member runs into its supporting arch.
 const proportions = {
@@ -57,7 +55,7 @@ export function buildStone(report, params) {
     params.bevel < Math.min(params.width, params.stoneDepth) / 2, 'Bevel must be smaller than half the section.')
   const group = new Group()
   const material = new MeshStandardMaterial({
-    color: 0xe7d6b7, roughness: 0.88, flatShading: true, fog: false, wireframe: params.wireframe,
+    color: 0xe7d6b7, roughness: 0.88, flatShading: true, fog: false, wireframe: params.wireframe ?? false,
   })
   const paths = new Map()
   for (const entry of report.drawable) {

@@ -4,7 +4,7 @@ import { distance, EPS } from '../geometry/plane.js'
 // through the middle of an edge or share a positive length of edge.
 const contacts = {
   'Outer frame': ['Main arch', 'Radial rib'],
-  'Central ring': ['Main arch', 'Lancet', 'Radial rib', 'Mullion', 'Roundel', 'Trefoil', 'Quatrefoil'],
+  'Central ring': ['Main arch', 'Lancet', 'Radial rib', 'Mullion', 'Roundel', 'Oculus', 'Trefoil', 'Quatrefoil'],
   'Main arch': ['Oculus'],
   Lancet: ['Oculus'],
   Oculus: ['Mullion', 'Trefoil', 'Quatrefoil'],

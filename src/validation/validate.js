@@ -57,7 +57,8 @@ function consistent(element, path, index) {
   }
   if (d.halfSpan) {
     return [path[0], path.at(-1)].every(p => Math.abs(radius(p) - d.inner) < EPS) &&
-      Math.abs(path[1].x + d.halfSpan) < EPS && Math.abs(path.at(-2).x - d.halfSpan) < EPS
+      path.some(p => Math.abs(p.x + d.halfSpan) < EPS && Math.abs(p.y - d.spring) < EPS) &&
+      path.some(p => Math.abs(p.x - d.halfSpan) < EPS && Math.abs(p.y - d.spring) < EPS)
   }
   return path.length === 2 && Math.abs(distance(path[0], path[1]) - d.length) < EPS
 }

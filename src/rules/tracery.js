@@ -28,7 +28,7 @@ function circle(parent, type, level, radius, pose, angles) {
 function insertFoil(parent, level, lobes, limit) {
   const { radius } = parent.dimensions
   // The diameter of a single lobe equals the outer radius.
-  if (radius < limit) return
+  if (!lobes || radius < limit) return
   const generate = lobes === 3 ? generateTrefoil : generateQuatrefoil
   node(parent, lobes === 3 ? 'Trefoil' : 'Quatrefoil', level, { radius }, generate(radius).paths)
 }
@@ -49,31 +49,31 @@ function subdivideDisk(parent, radius, rules) {
     const pose = { ...polar(radius - r, angle + Math.PI / 2), angle }
     const opening = circle(parent, 'Roundel', level, r, pose,
       [-Math.PI / sectors, Math.PI + Math.PI / sectors, Math.PI / 2 + TAU / 3, Math.PI / 2 - TAU / 3])
-    if (level < depth) insertFoil(opening, level + 1, 3, limit)
+    if (level < depth) insertFoil(opening, level + 1, rules.centerLobes, limit)
   }
   subdivideDisk(hub, hubRadius, rules)
 }
 
 // The oculus center lies r above the spring line. Internal tangency
 // gives c² + r² = (R - r)², where c is the crown circle's center offset.
-function crownContacts(a) {
-  const radius = a * (riseRatio ** 2 + 1) / 2
-  const r = (a * riseRatio) ** 2 / (2 * radius)
+function crownContacts(a, ratio) {
+  const radius = a * (ratio ** 2 + 1) / 2
+  const r = (a * ratio) ** 2 / (2 * radius)
   const angle = Math.atan2(r, radius - a)
   return { r, angles: [angle, Math.PI - angle] }
 }
 
 // Keep the sides radial and terminate them on the collar. The shared foot
 // already belongs to the collar, so it is drawn just once.
-function archPath(inner, halfAngle, a, spring) {
-  const crown = generatePointedArch(2 * a, a * riseRatio).paths[0].map(transform({ y: spring }))
-  const { r, angles } = crownContacts(a)
+function archPath(inner, halfAngle, a, spring, ratio) {
+  const crown = generatePointedArch(2 * a, a * ratio).paths[0].map(transform({ y: spring }))
+  const { r, angles } = crownContacts(a, ratio)
   for (const angle of angles) {
     const contact = polar(r, angle, { x: 0, y: spring + r })
     crown.push(contact)
     // Refine the containing arc near internal tangency. Sampling both
     // circles at identical angular increments produces overlapping chords.
-    const radius = a * (riseRatio ** 2 + 1) / 2
+    const radius = a * (ratio ** 2 + 1) / 2
     const center = { x: -Math.sign(contact.x) * (radius - a), y: spring }
     for (const delta of [-0.023, -0.009, 0.009, 0.023]) {
       crown.push(polar(radius, angle + delta, center))
@@ -83,25 +83,41 @@ function archPath(inner, halfAngle, a, spring) {
   return [polar(inner, Math.PI / 2 + halfAngle), ...crown, polar(inner, Math.PI / 2 - halfAngle)]
 }
 
+// A lower circular opening touches the collar at its foot and both sloping
+// jambs. Its center lies at y = inner + r, so r = y * sin(halfAngle).
+function lowerRoundel(arch, rules, level) {
+  const { inner, halfAngle, spring } = arch.dimensions
+  const y = inner / (1 - Math.sin(halfAngle))
+  const r = y - inner
+  if (2 * r < rules.limit || y + r >= spring - EPS) return
+  const angles = [Math.PI + halfAngle, -halfAngle]
+  const opening = circle(arch, 'Oculus', level, r, { y }, angles)
+  const path = arch.paths[0]
+  path.splice(1, 0, polar(r, angles[0], { x: 0, y }))
+  path.splice(-1, 0, polar(r, angles[1], { x: 0, y }))
+  if (level < rules.depth) insertFoil(opening, level + 1, rules.centerLobes, rules.limit)
+}
+
 function subdivideArch(arch, rules) {
-  const { depth, limit, tick } = rules
+  const { depth, limit, tick, ratio } = rules
   const { inner, halfSpan, spring, halfAngle } = arch.dimensions
   const level = arch.level + 1
   if (level > depth) return
 
   // Place an oculus above the spring line. Its bottom touches the mullion.
-  const { r, angles } = crownContacts(halfSpan)
+  const { r, angles } = crownContacts(halfSpan, ratio)
   if (2 * r < limit) return
   const oculus = circle(arch, 'Oculus', level, r, { y: spring + r }, angles)
-  if (level < depth) insertFoil(oculus, level + 1, 4, limit)
+  if (level < depth) insertFoil(oculus, level + 1, rules.archLobes, limit)
+  if (rules.subdivision === 'Roundels') return lowerRoundel(arch, rules, level)
 
   // Each sub-arch occupies less than half the parent's angle. Reserve
   // one collar sampling interval on each side so the ribs have space.
   const tilt = halfAngle / 2
   const angle = tilt - tick
   if (angle <= 0) return
-  const a = spring * Math.tan(angle) / (1 + riseRatio * Math.tan(angle))
-  const childSpring = spring - riseRatio * a
+  const a = spring * Math.tan(angle) / (1 + ratio * Math.tan(angle))
+  const childSpring = spring - ratio * a
   const footWidth = 2 * inner * Math.sin(angle)
   if (Math.min(footWidth, childSpring - inner, 2 * a) < limit) return
 
@@ -110,7 +126,7 @@ function subdivideArch(arch, rules) {
   for (const side of [-1, 1]) {
     const child = node(arch, 'Lancet', level,
       { inner, halfSpan: a, spring: childSpring, halfAngle: angle },
-      [archPath(inner, angle, a, childSpring)], { angle: side * tilt })
+      [archPath(inner, angle, a, childSpring, ratio)], { angle: side * tilt })
     subdivideArch(child, rules)
   }
 }
@@ -128,7 +144,10 @@ export function generateTracery(params) {
   requireGeometry(smallest + EPS >= limit,
     'The main arch or ring is too small. Increase the available space or reduce the minimum size.')
 
-  const rules = { depth, sectors, limit, tick: step / 32 }
+  const { riseRatio: ratio = riseRatio, subdivision = 'Lancets', archLobes = 4, centerLobes = 3 } = params
+  requireGeometry(['Lancets', 'Roundels'].includes(subdivision) &&
+    [0, 3, 4].includes(archLobes) && [0, 3, 4].includes(centerLobes), 'Unsupported subdivision or ornament.')
+  const rules = { depth, sectors, limit, tick: step / 32, ratio, subdivision, archLobes, centerLobes }
   const root = node(null, 'Window', 0, { radius })
   node(root, 'Outer frame', 1, { radius, width: frameWidth }, frame)
   const central = node(root, 'Central ring', 1, { radius: inner, opening }, center)
@@ -139,7 +158,7 @@ export function generateTracery(params) {
     node(sector, 'Radial rib', 1, { length: outer - inner },
       [[{ x: 0, y: inner }, { x: 0, y: outer }]], { angle: -step / 2 })
     const arch = node(sector, 'Main arch', 1, { inner, halfSpan, spring, halfAngle },
-      [archPath(inner, halfAngle, halfSpan, spring)])
+      [archPath(inner, halfAngle, halfSpan, spring, ratio)])
     subdivideArch(arch, rules)
   }
 
